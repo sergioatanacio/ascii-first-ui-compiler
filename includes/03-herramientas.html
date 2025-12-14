@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>herramientas – Sistema de Diseño ASCII-First</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-e31584831b205ffbb2d98406f31c2a5b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">ASCII-First Design System</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-monografía" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Monografía</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-monografía">    
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-sistema-compacto">
+ <span class="dropdown-text">0. Sistema Completo (Compacto)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-intro">
+ <span class="dropdown-text">1. Introducción</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-principios">
+ <span class="dropdown-text">2. Principios Fundacionales</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-herramientas">
+ <span class="dropdown-text">3. Herramientas (VS Code)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-flujo">
+ <span class="dropdown-text">4. Flujo de Trabajo</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-modelo-formal">
+ <span class="dropdown-text">5. Modelo Formal</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-crossrefs">
+ <span class="dropdown-text">6. Referencias Cruzadas</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-notacion-ascii">
+ <span class="dropdown-text">7. Notación ASCII</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-compilacion">
+ <span class="dropdown-text">8. Compilación</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-dot">
+ <span class="dropdown-text">9. Graphviz DOT</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-artefactos">
+ <span class="dropdown-text">10. Artefactos y Repositorio</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-limitaciones">
+ <span class="dropdown-text">11. Limitaciones</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-fundacional">
+ <span class="dropdown-text">12. Carácter Fundacional</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-catálogo" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Catálogo</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-catálogo">    
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-catalogo-intro">
+ <span class="dropdown-text">Introducción</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-flujos">
+ <span class="dropdown-text">1. Flujos y Estados (CLAVE)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-navegacion">
+ <span class="dropdown-text">2. Navegación</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-controles">
+ <span class="dropdown-text">3. Controles</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-contenedores">
+ <span class="dropdown-text">4. Contenedores</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-datos">
+ <span class="dropdown-text">5. Datos</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-mensajes">
+ <span class="dropdown-text">6. Mensajes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../index.html#sec-cat-patrones">
+ <span class="dropdown-text">7. Patrones de Pantalla</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/sergioatanacio/ascii-first-ui-compiler"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#sec-herramientas" id="toc-sec-herramientas" class="nav-link active" data-scroll-target="#sec-herramientas"><span class="header-section-number">1</span> Herramientas: VS Code como Editor Visual ASCII</a>
+  <ul>
+  <li><a href="#def-editor-vscode" id="toc-def-editor-vscode" class="nav-link" data-scroll-target="#def-editor-vscode"><span class="header-section-number">1.1</span> Editor: Visual Studio Code</a></li>
+  <li><a href="#def-fuente-mono" id="toc-def-fuente-mono" class="nav-link" data-scroll-target="#def-fuente-mono"><span class="header-section-number">1.2</span> Configuración de Fuente Monoespaciada</a></li>
+  <li><a href="#def-modo-insert" id="toc-def-modo-insert" class="nav-link" data-scroll-target="#def-modo-insert"><span class="header-section-number">1.3</span> Modo INSERT: El Secreto de la Velocidad</a></li>
+  <li><a href="#def-vscode-extensions" id="toc-def-vscode-extensions" class="nav-link" data-scroll-target="#def-vscode-extensions"><span class="header-section-number">1.4</span> Extensiones de VS Code Recomendadas</a></li>
+  <li><a href="#def-snippets" id="toc-def-snippets" class="nav-link" data-scroll-target="#def-snippets"><span class="header-section-number">1.5</span> Snippets: Plantillas de Componentes</a></li>
+  <li><a href="#def-workflow-velocidad" id="toc-def-workflow-velocidad" class="nav-link" data-scroll-target="#def-workflow-velocidad"><span class="header-section-number">1.6</span> Workflow: Diseñar a Alta Velocidad</a></li>
+  <li><a href="#def-multi-cursor" id="toc-def-multi-cursor" class="nav-link" data-scroll-target="#def-multi-cursor"><span class="header-section-number">1.7</span> Multi-Cursor: Edición Masiva</a></li>
+  <li><a href="#def-git-vscode" id="toc-def-git-vscode" class="nav-link" data-scroll-target="#def-git-vscode"><span class="header-section-number">1.8</span> Integración con Git</a></li>
+  <li><a href="#def-comparacion-figma" id="toc-def-comparacion-figma" class="nav-link" data-scroll-target="#def-comparacion-figma"><span class="header-section-number">1.9</span> Comparación: Este Sistema vs Figma</a></li>
+  <li><a href="#def-ejemplo-modal-velocidad" id="toc-def-ejemplo-modal-velocidad" class="nav-link" data-scroll-target="#def-ejemplo-modal-velocidad"><span class="header-section-number">1.10</span> Ejemplo Práctico: Diseñar un Modal en 2 Minutos</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<section id="sec-herramientas" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Herramientas: VS Code como Editor Visual ASCII</h1>
+<p>Esta sección detalla las herramientas y configuración recomendadas para diseñar con máxima velocidad y precisión.</p>
+<p>Ver <a href="#def-herramientas-compacto">versión compacta</a> para resumen.</p>
+<hr>
+<section id="def-editor-vscode" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="def-editor-vscode"><span class="header-section-number">1.1</span> Editor: Visual Studio Code</h2>
+<p><strong>Recomendación principal:</strong> VS Code (o editor equivalente con soporte de fuente monoespaciada y modo INSERT).</p>
+<p><strong>Por qué VS Code:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 34%">
+<col style="width: 65%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Característica</th>
+<th>Beneficio para diseño ASCII</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fuente monoespaciada</td>
+<td>Alineación perfecta de caracteres</td>
+</tr>
+<tr class="even">
+<td>Modo INSERT (Edición directa)</td>
+<td>Editar canvas ASCII como editor visual</td>
+</tr>
+<tr class="odd">
+<td>Multi-cursor</td>
+<td>Editar múltiples líneas simultáneamente</td>
+</tr>
+<tr class="even">
+<td>Extensiones Markdown</td>
+<td>Preview en tiempo real</td>
+</tr>
+<tr class="odd">
+<td>Git integrado</td>
+<td>Commit, diff, branch desde el editor</td>
+</tr>
+<tr class="even">
+<td>Búsqueda/reemplazo con regex</td>
+<td>Refactorizar referencias</td>
+</tr>
+<tr class="odd">
+<td>Snippets</td>
+<td>Plantillas para componentes</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="def-fuente-mono" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="def-fuente-mono"><span class="header-section-number">1.2</span> Configuración de Fuente Monoespaciada</h2>
+<p><strong>Fuentes recomendadas:</strong></p>
+<ul>
+<li><strong>Fira Code</strong> (con ligaduras opcionales)</li>
+<li><strong>JetBrains Mono</strong></li>
+<li><strong>Cascadia Code</strong></li>
+<li><strong>Consolas</strong> (Windows default)</li>
+<li><strong>Monaco</strong> (macOS default)</li>
+</ul>
+<p><strong>Configuración en VS Code</strong> (<code>settings.json</code>):</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"editor.fontFamily"</span><span class="fu">:</span> <span class="st">"Fira Code, Consolas, monospace"</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"editor.fontSize"</span><span class="fu">:</span> <span class="dv">14</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"editor.lineHeight"</span><span class="fu">:</span> <span class="fl">1.5</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"editor.letterSpacing"</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"editor.fontLigatures"</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"editor.renderWhitespace"</span><span class="fu">:</span> <span class="st">"boundary"</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Por qué monoespaciada:</strong></p>
+<pre class="plaintext"><code>Con fuente proporcional (Arial, Helvetica):
++-------------------+
+|  Desalineado      |  ← Anchos variables
++------------------+   ← Bordes no coinciden
+
+Con fuente monoespaciada (Fira Code):
++-------------------+
+|  Perfectamente    |  ← Cada char = mismo ancho
++-------------------+  ← Bordes alineados</code></pre>
+<hr>
+</section>
+<section id="def-modo-insert" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="def-modo-insert"><span class="header-section-number">1.3</span> Modo INSERT: El Secreto de la Velocidad</h2>
+<p><strong>Concepto clave:</strong> En VS Code (y la mayoría de editores), el modo INSERT permite <strong>sobrescribir</strong> caracteres existentes en lugar de insertarlos.</p>
+<p><strong>Activación:</strong></p>
+<ul>
+<li>Windows/Linux: Tecla <code>Insert</code> (o <code>Ins</code>)</li>
+<li>macOS: <code>fn + Enter</code> (varía según teclado)</li>
+<li>Toggle: Presionar nuevamente para volver a modo insert normal</li>
+</ul>
+<p><strong>Ventaja para diseño ASCII:</strong></p>
+<pre class="plaintext"><code># Sin modo INSERT (inserción normal):
+Quiero cambiar "A" por "B":
+
++---A---+
+      ↑ cursor aquí
+[Delete] → +------+  ← Se rompe el ancho
+[Type B] → +---B--+  ← Desalineado
+
+# Con modo INSERT (sobrescritura):
++---A---+
+      ↑ cursor aquí
+[Type B] → +---B---+  ← Perfecto, mismo ancho</code></pre>
+<p><strong>Flujo de trabajo:</strong></p>
+<ol type="1">
+<li><p>Dibujar caja vacía (plantilla):</p>
+<pre class="plaintext"><code>+------------------+
+|                  |
+|                  |
++------------------+</code></pre></li>
+<li><p>Activar modo INSERT</p></li>
+<li><p>Posicionar cursor sobre espacios</p></li>
+<li><p>Escribir contenido directamente:</p>
+<pre class="plaintext"><code>+------------------+
+| Modal: Cancelar  |
+| Motivo: [DD]     |
++------------------+</code></pre></li>
+</ol>
+<p><strong>Esto convierte VS Code en un editor visual comparable a Figma, pero con texto.</strong></p>
+<hr>
+</section>
+<section id="def-vscode-extensions" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="def-vscode-extensions"><span class="header-section-number">1.4</span> Extensiones de VS Code Recomendadas</h2>
+<section id="def-ext-quarto" class="level6">
+<h6 class="anchored" data-anchor-id="def-ext-quarto">Quarto</h6>
+<ul>
+<li><strong>Nombre:</strong> <code>quarto.quarto</code></li>
+<li><strong>Función:</strong> Syntax highlighting para <code>.qmd</code>, preview, render</li>
+</ul>
+</section>
+<section id="def-ext-markdown" class="level6">
+<h6 class="anchored" data-anchor-id="def-ext-markdown">Markdown All in One</h6>
+<ul>
+<li><strong>Nombre:</strong> <code>yzhang.markdown-all-in-one</code></li>
+<li><strong>Función:</strong> Shortcuts, TOC auto-generado, listas, tablas</li>
+</ul>
+</section>
+<section id="def-ext-git-graph" class="level6">
+<h6 class="anchored" data-anchor-id="def-ext-git-graph">Git Graph</h6>
+<ul>
+<li><strong>Nombre:</strong> <code>mhutchie.git-graph</code></li>
+<li><strong>Función:</strong> Visualizar historial de commits y branches</li>
+</ul>
+</section>
+<section id="def-ext-csv" class="level6">
+<h6 class="anchored" data-anchor-id="def-ext-csv">Rainbow CSV</h6>
+<ul>
+<li><strong>Nombre:</strong> <code>mechatroner.rainbow-csv</code></li>
+<li><strong>Función:</strong> Si se usan tablas ASCII con separadores</li>
+</ul>
+</section>
+<section id="def-ext-drawio" class="level6">
+<h6 class="anchored" data-anchor-id="def-ext-drawio">Draw.io Integration (opcional)</h6>
+<ul>
+<li><strong>Nombre:</strong> <code>hediet.vscode-drawio</code></li>
+<li><strong>Función:</strong> Editar diagramas DOT directamente (ver <a href="#sec-dot">sección de Graphviz</a>)</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="def-snippets" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="def-snippets"><span class="header-section-number">1.5</span> Snippets: Plantillas de Componentes</h2>
+<p><strong>Crear archivo:</strong> <code>.vscode/ascii-ui.code-snippets</code></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"Modal Box"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"prefix"</span><span class="fu">:</span> <span class="st">"modal"</span><span class="fu">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"body"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="st">"+--------------------------------------------------+"</span><span class="ot">,</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| MODAL: ${1:Título}                                |"</span><span class="ot">,</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"+--------------------------------------------------+"</span><span class="ot">,</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| ${2:Contenido}                                    |"</span><span class="ot">,</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>      <span class="st">"+--------------------------------------------------+"</span><span class="ot">,</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| [BTN:${3:Acción}]   [BTN:Cerrar]                  |"</span><span class="ot">,</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>      <span class="st">"+--------------------------------------------------+"</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Plantilla de modal ASCII"</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"Card Component"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"prefix"</span><span class="fu">:</span> <span class="st">"card"</span><span class="fu">,</span></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"body"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>      <span class="st">"+----------------------------------+"</span><span class="ot">,</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| &lt;TAG:${1:Estado}&gt; ${2:Título}     |"</span><span class="ot">,</span></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| ${3:Contenido}                   |"</span><span class="ot">,</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>      <span class="st">"| [BTN:${4:Acción}]                |"</span><span class="ot">,</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>      <span class="st">"+----------------------------------+"</span></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Plantilla de card ASCII"</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"Definición con ID"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"prefix"</span><span class="fu">:</span> <span class="st">"def"</span><span class="fu">,</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"body"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>      <span class="st">"###### ${1:Nombre Componente} {#def-${2:id-componente}}"</span><span class="ot">,</span></span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>      <span class="st">""</span><span class="ot">,</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>      <span class="st">"```plaintext"</span><span class="ot">,</span></span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>      <span class="st">"${3:ASCII del componente}"</span><span class="ot">,</span></span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>      <span class="st">"```"</span><span class="ot">,</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>      <span class="st">""</span><span class="ot">,</span></span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>      <span class="st">"**Estados:** ${4:Lista de estados}"</span><span class="ot">,</span></span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>      <span class="st">"**Eventos:** ${5:Lista de eventos}"</span><span class="ot">,</span></span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>      <span class="st">""</span></span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"description"</span><span class="fu">:</span> <span class="st">"Definición de componente reutilizable"</span></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Uso:</strong></p>
+<ol type="1">
+<li>Escribir <code>modal</code> + <code>Tab</code> → Se expande la plantilla</li>
+<li>Rellenar placeholders con <code>Tab</code> entre campos</li>
+<li>Resultado inmediato con estructura correcta</li>
+</ol>
+<hr>
+</section>
+<section id="def-workflow-velocidad" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="def-workflow-velocidad"><span class="header-section-number">1.6</span> Workflow: Diseñar a Alta Velocidad</h2>
+<p><strong>Comparación con Figma:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 21%">
+<col style="width: 54%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Acción</th>
+<th>Figma</th>
+<th>VS Code + INSERT</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Crear caja</td>
+<td>Arrastrar rectángulo con mouse</td>
+<td>Escribir <code>+---+</code> y copiar líneas</td>
+</tr>
+<tr class="even">
+<td>Agregar texto</td>
+<td>Click, escribir</td>
+<td>Posicionar cursor, escribir (INSERT)</td>
+</tr>
+<tr class="odd">
+<td>Duplicar componente</td>
+<td>Cmd+D, arrastrar</td>
+<td>Copiar líneas (Cmd+C, Cmd+V)</td>
+</tr>
+<tr class="even">
+<td>Alinear elementos</td>
+<td>Herramientas de alineación</td>
+<td>Fuente monoespaciada alinea automáticamente</td>
+</tr>
+<tr class="odd">
+<td>Cambiar texto</td>
+<td>Doble click, editar</td>
+<td>Posicionar, escribir (INSERT)</td>
+</tr>
+<tr class="even">
+<td>Versionado</td>
+<td>Figma auto-save (opaco)</td>
+<td>Git commit (explícito, diffeable)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Ventaja del sistema:</strong></p>
+<ul>
+<li><strong>Velocidad:</strong> Solo teclado, sin cambiar a mouse</li>
+<li><strong>Precisión:</strong> Modo INSERT = edición sin romper alineación</li>
+<li><strong>Semántica:</strong> Agregar reglas, estados, eventos directamente (Figma NO puede)</li>
+<li><strong>Trazabilidad:</strong> Git diff muestra QUÉ cambió exactamente</li>
+</ul>
+<hr>
+</section>
+<section id="def-multi-cursor" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="def-multi-cursor"><span class="header-section-number">1.7</span> Multi-Cursor: Edición Masiva</h2>
+<p><strong>Caso de uso:</strong> Ajustar ancho de múltiples líneas simultáneamente</p>
+<p><strong>Ejemplo:</strong></p>
+<pre class="plaintext"><code># Original (ancho 30):
++------------------------------+
+| Modal                        |
+| Contenido                    |
++------------------------------+
+
+# Quiero ancho 40, agregar 10 caracteres a cada línea</code></pre>
+<p><strong>Técnica:</strong></p>
+<ol type="1">
+<li>Seleccionar las tres líneas</li>
+<li><code>Cmd+Shift+L</code> (o <code>Alt+Shift+I</code>) → Multi-cursor al final de cada línea</li>
+<li>Escribir <code>-</code> 10 veces (se agrega a todas las líneas)</li>
+<li>Resultado:</li>
+</ol>
+<pre class="plaintext"><code>+----------------------------------------+
+| Modal                                  |
+| Contenido                              |
++----------------------------------------+</code></pre>
+<p><strong>Otros usos:</strong></p>
+<ul>
+<li>Cambiar carácter de borde de <code>+</code> a <code>#</code> en todas las líneas</li>
+<li>Agregar padding a todas las líneas</li>
+<li>Reemplazar <code>[BTN:X]</code> por <code>[BUTTON:X]</code> en múltiples lugares</li>
+</ul>
+<hr>
+</section>
+<section id="def-git-vscode" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="def-git-vscode"><span class="header-section-number">1.8</span> Integración con Git</h2>
+<p><strong>Git en VS Code:</strong></p>
+<pre><code>Source Control panel (Ctrl+Shift+G):
+  ├── Changes (archivos modificados)
+  ├── Staged Changes
+  └── Commit message
+
+Timeline panel:
+  └── Historial de commits del archivo actual</code></pre>
+<p><strong>Workflow típico:</strong></p>
+<ol type="1">
+<li>Diseñar/editar en <code>.qmd</code></li>
+<li><code>Ctrl+S</code> (guardar)</li>
+<li><code>Ctrl+Shift+G</code> (abrir Source Control)</li>
+<li>Ver diff visual (antes/después)</li>
+<li>Stage changes (click en <code>+</code>)</li>
+<li>Escribir commit message</li>
+<li><code>Ctrl+Enter</code> (commit)</li>
+</ol>
+<p><strong>Ver diff de ASCII:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode diff code-with-copy"><code class="sourceCode diff"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">+++ b/screens/kanban.qmd</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">@@ -10,6 +10,12 @@</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>   [Topbar](#def-topbar)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="va">+  Filtros:</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="va">+    [SEARCH:Buscar tarea...]</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="va">+    [DD:Actividad v]</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="va">+    [DD:Estado v]</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="va">+</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>   Contenido:</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>     [Lane Pendiente](#def-lane)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="def-comparacion-figma" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="def-comparacion-figma"><span class="header-section-number">1.9</span> Comparación: Este Sistema vs Figma</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 14%">
+<col style="width: 65%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspecto</th>
+<th>Figma</th>
+<th>Este Sistema (VS Code + ASCII)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Visual</strong></td>
+<td>✅ Alta fidelidad</td>
+<td>⚠️ Baja fidelidad (ASCII)</td>
+</tr>
+<tr class="even">
+<td><strong>Velocidad diseño</strong></td>
+<td>✅ Muy rápido (drag &amp; drop)</td>
+<td>✅ Muy rápido (modo INSERT, solo teclado)</td>
+</tr>
+<tr class="odd">
+<td><strong>Especificar comportamiento</strong></td>
+<td>❌ Prototipos frágiles</td>
+<td>✅ Estados, transiciones, reglas explícitas</td>
+</tr>
+<tr class="even">
+<td><strong>Versionado</strong></td>
+<td>⚠️ Opaco, no diffeable</td>
+<td>✅ Git línea por línea</td>
+</tr>
+<tr class="odd">
+<td><strong>Colaboración</strong></td>
+<td>✅ En tiempo real</td>
+<td>✅ Git flow (PR, code review)</td>
+</tr>
+<tr class="even">
+<td><strong>Semántica</strong></td>
+<td>❌ No hay</td>
+<td>✅ Markdown + referencias cruzadas</td>
+</tr>
+<tr class="odd">
+<td><strong>LLM-friendly</strong></td>
+<td>❌ Binario, no procesable</td>
+<td>✅ Texto plano, procesable</td>
+</tr>
+<tr class="even">
+<td><strong>Costo</strong></td>
+<td>💰 $12-15/mes</td>
+<td>💰 Gratis (VS Code + Git)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusión:</strong> Figma es superior para diseño visual. Este sistema es superior para <strong>diseño de comportamiento e interactividad</strong>.</p>
+<p><strong>Uso complementario:</strong></p>
+<ol type="1">
+<li>Especificar flujos, estados, transiciones en <code>.qmd</code></li>
+<li>Compilar a HTML/Bootstrap</li>
+<li>(Opcional) Refinar visual en Figma usando HTML como referencia</li>
+<li>Mantener <code>.qmd</code> como fuente de verdad de comportamiento</li>
+</ol>
+<hr>
+</section>
+<section id="def-ejemplo-modal-velocidad" class="level2" data-number="1.10">
+<h2 data-number="1.10" class="anchored" data-anchor-id="def-ejemplo-modal-velocidad"><span class="header-section-number">1.10</span> Ejemplo Práctico: Diseñar un Modal en 2 Minutos</h2>
+<p><strong>Paso 1:</strong> Crear archivo <code>includes/defs.qmd</code></p>
+<p><strong>Paso 2:</strong> Escribir snippet <code>def</code> + Tab:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">###### Modal Cancelar Tarea {#def-modal-cancelar}</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="in">```plaintext</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>█</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Estados:</strong> <strong>Eventos:</strong></p>
+<pre><code>
+**Paso 3:** Activar modo INSERT, escribir estructura:
+
+```plaintext
++--------------------------------------------------+
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
++--------------------------------------------------+</code></pre>
+<p><strong>Paso 4:</strong> Posicionar cursor, escribir contenido (modo INSERT sobrescribe espacios):</p>
+<pre class="plaintext"><code>+--------------------------------------------------+
+| MODAL: Cancelar Tarea                             |
++--------------------------------------------------+
+| Motivo: [DD: Manual v]                            |
+| Nota:   [IN: ________________________________]    |
++--------------------------------------------------+
+| [BTN!:Cancelar]   [BTN:Cerrar]                    |
++--------------------------------------------------+</code></pre>
+<p><strong>Paso 5:</strong> Completar metadatos:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>**Estados:** open, closed</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>**Eventos:** submit (validar motivo), cancel, escape (cerrar)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>**Transiciones:**</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>open → closed (submit con motivo válido)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>open → open (submit con motivo inválido, mostrar error)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>open → closed (cancel/escape)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Tiempo total:</strong> ~2 minutos (con práctica).</p>
+<p><strong>Uso en pantalla:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## Pantalla Kanban {#sec-kanban}</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>Acciones:</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="co">[</span><span class="ot">Modal Cancelar Tarea</span><span class="co">](#def-modal-cancelar)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+<p><strong>Siguiente:</strong> <a href="#sec-flujo">Flujo de Trabajo</a> - Humano diseña en ASCII puro → LLM traduce a ASCII+refs → Humano revisa.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

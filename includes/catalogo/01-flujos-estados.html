@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.8.26">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>flujos-estados – Sistema de Diseño ASCII-First</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-e31584831b205ffbb2d98406f31c2a5b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="custom.css">
+</head>
+
+<body class="floating nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">ASCII-First Design System</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Buscar"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Navegación de palanca" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Inicio</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-monografía" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Monografía</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-monografía">    
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-sistema-compacto">
+ <span class="dropdown-text">0. Sistema Completo (Compacto)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-intro">
+ <span class="dropdown-text">1. Introducción</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-principios">
+ <span class="dropdown-text">2. Principios Fundacionales</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-herramientas">
+ <span class="dropdown-text">3. Herramientas (VS Code)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-flujo">
+ <span class="dropdown-text">4. Flujo de Trabajo</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-modelo-formal">
+ <span class="dropdown-text">5. Modelo Formal</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-crossrefs">
+ <span class="dropdown-text">6. Referencias Cruzadas</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-notacion-ascii">
+ <span class="dropdown-text">7. Notación ASCII</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-compilacion">
+ <span class="dropdown-text">8. Compilación</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-dot">
+ <span class="dropdown-text">9. Graphviz DOT</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-artefactos">
+ <span class="dropdown-text">10. Artefactos y Repositorio</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-limitaciones">
+ <span class="dropdown-text">11. Limitaciones</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-fundacional">
+ <span class="dropdown-text">12. Carácter Fundacional</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-catálogo" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Catálogo</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-catálogo">    
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-catalogo-intro">
+ <span class="dropdown-text">Introducción</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-flujos">
+ <span class="dropdown-text">1. Flujos y Estados (CLAVE)</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-navegacion">
+ <span class="dropdown-text">2. Navegación</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-controles">
+ <span class="dropdown-text">3. Controles</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-contenedores">
+ <span class="dropdown-text">4. Contenedores</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-datos">
+ <span class="dropdown-text">5. Datos</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-mensajes">
+ <span class="dropdown-text">6. Mensajes</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="../../index.html#sec-cat-patrones">
+ <span class="dropdown-text">7. Patrones de Pantalla</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/sergioatanacio/ascii-first-ui-compiler"> <i class="bi bi-github" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">En esta página</h2>
+   
+  <ul>
+  <li><a href="#sec-cat-flujos" id="toc-sec-cat-flujos" class="nav-link active" data-scroll-target="#sec-cat-flujos"><span class="header-section-number">1</span> Flujos y Estados (LO MÁS IMPORTANTE)</a>
+  <ul>
+  <li><a href="#sec-por-que-importante-flujos" id="toc-sec-por-que-importante-flujos" class="nav-link" data-scroll-target="#sec-por-que-importante-flujos"><span class="header-section-number">1.1</span> Por Qué Es Lo Más Importante</a></li>
+  <li><a href="#def-patron-estados" id="toc-def-patron-estados" class="nav-link" data-scroll-target="#def-patron-estados"><span class="header-section-number">1.2</span> Patrón: Especificación de Estados</a></li>
+  <li><a href="#def-patron-transiciones" id="toc-def-patron-transiciones" class="nav-link" data-scroll-target="#def-patron-transiciones"><span class="header-section-number">1.3</span> Patrón: Especificación de Transiciones</a></li>
+  <li><a href="#sec-ejemplo-estados-tarea" id="toc-sec-ejemplo-estados-tarea" class="nav-link" data-scroll-target="#sec-ejemplo-estados-tarea"><span class="header-section-number">1.4</span> Ejemplo Completo: Estados de Tarea</a></li>
+  <li><a href="#sec-flujo-checkout" id="toc-sec-flujo-checkout" class="nav-link" data-scroll-target="#sec-flujo-checkout"><span class="header-section-number">1.5</span> Ejemplo: Flujo de Checkout</a></li>
+  <li><a href="#def-patron-eventos" id="toc-def-patron-eventos" class="nav-link" data-scroll-target="#def-patron-eventos"><span class="header-section-number">1.6</span> Patrón: Eventos y Acciones</a></li>
+  <li><a href="#def-patron-flujo-multipantalla" id="toc-def-patron-flujo-multipantalla" class="nav-link" data-scroll-target="#def-patron-flujo-multipantalla"><span class="header-section-number">1.7</span> Patrón: Flujo de Usuario Multi-Pantalla</a></li>
+  <li><a href="#sec-reglas-validacion-flujos" id="toc-sec-reglas-validacion-flujos" class="nav-link" data-scroll-target="#sec-reglas-validacion-flujos"><span class="header-section-number">1.8</span> Reglas de Validación de Flujos</a></li>
+  <li><a href="#sec-herramientas-flujos" id="toc-sec-herramientas-flujos" class="nav-link" data-scroll-target="#sec-herramientas-flujos"><span class="header-section-number">1.9</span> Herramientas de Documentación de Flujos</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<section id="sec-cat-flujos" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Flujos y Estados (LO MÁS IMPORTANTE)</h1>
+<p>Esta sección especifica estados, transiciones, eventos y flujos de usuario. <strong>Es la parte más crítica del sistema de diseño.</strong></p>
+<hr>
+<section id="sec-por-que-importante-flujos" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="sec-por-que-importante-flujos"><span class="header-section-number">1.1</span> Por Qué Es Lo Más Importante</h2>
+<p><strong>Prioridad de diseño:</strong></p>
+<pre><code>🔥🔥🔥 Flujos de usuario + Estados + Transiciones
+🔥🔥   Comportamiento + Eventos + Reglas
+🔥     Componentes semánticos
+       Presentación visual (delegable)</code></pre>
+<p><strong>Razones:</strong></p>
+<ol type="1">
+<li><strong>Prototipos visuales son frágiles:</strong> Cambiar un flujo requiere rehacer pantallas</li>
+<li><strong>La semántica no es visual:</strong> Estados y transiciones no se expresan bien en Figma</li>
+<li><strong>El comportamiento es el contrato:</strong> Lo que el sistema HACE &gt; cómo se VE</li>
+<li><strong>La estética es delegable:</strong> Bootstrap provee defaults; el comportamiento NO</li>
+</ol>
+<p>Ver <a href="#inv-comportamiento-primero">principio de comportamiento</a>.</p>
+<hr>
+</section>
+<section id="def-patron-estados" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="def-patron-estados"><span class="header-section-number">1.2</span> Patrón: Especificación de Estados</h2>
+<p><strong>Template:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## Estados de {Entidad} {#sec-{entidad}-states}</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>**Lista completa:**</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Estado1: Descripción</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>Estado2: Descripción</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>...</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>EstadoN: Descripción</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>**Estados iniciales:** Estado1</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>**Estados finales:** EstadoN (inmutables)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>**Diagrama FSM:** Ver <span class="co">[</span><span class="ot">figura</span><span class="co">](#fig-{entidad}-fsm)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="def-patron-transiciones" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="def-patron-transiciones"><span class="header-section-number">1.3</span> Patrón: Especificación de Transiciones</h2>
+<p><strong>Template:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## Transiciones de {Entidad} {#sec-{entidad}-transitions}</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>**Permitidas:**</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="sc">\`\`\`</span>plaintext</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>A → B (trigger: manual/auto, condición)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>B → C (trigger: evento, condición)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="sc">\`\`\`</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>**Bloqueadas:**</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="sc">\`\`\`</span>plaintext</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>X → Y (razón: estado final inmutable)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>Z → W (razón: debe pasar por intermedio)</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="sc">\`\`\`</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>**Validación:** <span class="co">[</span><span class="ot">Regla de Validación</span><span class="co">](#inv-{entidad}-transition-validation)</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+<section id="sec-ejemplo-estados-tarea" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="sec-ejemplo-estados-tarea"><span class="header-section-number">1.4</span> Ejemplo Completo: Estados de Tarea</h2>
+<section id="sec-task-states" class="level6">
+<h6 class="anchored" data-anchor-id="sec-task-states">Estados de Tarea</h6>
+<p><strong>Lista completa:</strong></p>
+<ul>
+<li><strong>InActivity:</strong> Tarea en planificación, no visible en Kanban</li>
+<li><strong>Pendiente:</strong> Insertada automáticamente, esperando ejecución</li>
+<li><strong>En Progreso:</strong> Actualmente ejecutándose (WIP)</li>
+<li><strong>Terminada:</strong> Completada exitosamente (estado final, inmutable)</li>
+<li><strong>Cancelada:</strong> Cancelada manual o automáticamente (estado final, inmutable)</li>
+</ul>
+<p><strong>Estado inicial:</strong> InActivity</p>
+<p><strong>Estados finales:</strong> Terminada, Cancelada (inmutables)</p>
+<p><strong>Representación visual:</strong> Ver <a href="#fig-task-fsm">Diagrama FSM</a></p>
+<hr>
+</section>
+<section id="sec-task-transitions" class="level6">
+<h6 class="anchored" data-anchor-id="sec-task-transitions">Transiciones de Tarea</h6>
+<p><strong>Permitidas:</strong></p>
+<pre class="plaintext"><code>InActivity → Pendiente
+  Trigger: Auto (insert en intervalo configurado)
+  Condición: Intervalo transcurrido
+
+Pendiente → En Progreso
+  Trigger: Manual (drag/drop o click)
+  Condición: Ninguna
+
+En Progreso → Pendiente
+  Trigger: Manual (drag/drop)
+  Condición: WIP actual &gt; min_wip
+
+En Progreso → Terminada
+  Trigger: Manual (click) OR Auto (TTL expira)
+  Condición: Ninguna
+
+En Progreso → Cancelada
+  Trigger: Manual (modal) OR Auto (TTL expira)
+  Condición: Si manual, motivo es obligatorio</code></pre>
+<p><strong>Bloqueadas:</strong></p>
+<pre class="plaintext"><code>Terminada → *
+  Razón: Estado final inmutable
+
+Cancelada → *
+  Razón: Estado final inmutable
+
+Pendiente → Terminada
+  Razón: Debe pasar por "En Progreso"
+
+InActivity → En Progreso
+  Razón: Debe pasar por "Pendiente"
+
+En Progreso → Pendiente (si WIP ≤ min_wip)
+  Razón: Violaría restricción de WIP mínimo</code></pre>
+<p><strong>Validación:</strong> Ver <a href="#inv-transition-validation">Regla de Validación de Transiciones</a></p>
+<hr>
+</section>
+<section id="fig-task-fsm" class="level6">
+<h6 class="anchored" data-anchor-id="fig-task-fsm">Diagrama FSM de Tarea</h6>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div id="fig-task-fsm" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-task-fsm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<svg width="672" height="480" viewbox="0.00 0.00 490.82 202.33" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 198.33)">
+<title>TaskFSM</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-198.33 486.82,-198.33 486.82,4 -4,4"></polygon>
+<!-- InActivity -->
+<g id="node1" class="node">
+<title>InActivity</title>
+<ellipse fill="none" stroke="black" cx="34.49" cy="-120.66" rx="34.48" ry="34.48"></ellipse>
+<text text-anchor="middle" x="34.49" y="-123.66" font-family="Times,serif" font-size="10.00">In</text>
+<text text-anchor="middle" x="34.49" y="-111.66" font-family="Times,serif" font-size="10.00">Activity</text>
+</g>
+<!-- Pendiente -->
+<g id="node2" class="node">
+<title>Pendiente</title>
+<ellipse fill="none" stroke="black" cx="156.08" cy="-120.66" rx="33.17" ry="33.17"></ellipse>
+<text text-anchor="middle" x="156.08" y="-117.66" font-family="Times,serif" font-size="10.00">Pendiente</text>
+</g>
+<!-- InActivity&#45;&gt;Pendiente -->
+<g id="edge1" class="edge">
+<title>InActivity-&gt;Pendiente</title>
+<path fill="none" stroke="green" d="M69.12,-120.66C82.57,-120.66 98.23,-120.66 112.47,-120.66"></path>
+<polygon fill="green" stroke="green" points="112.53,-124.16 122.53,-120.66 112.53,-117.16 112.53,-124.16"></polygon>
+<text text-anchor="middle" x="95.86" y="-132.66" font-family="Times,serif" font-size="8.00">auto:</text>
+<text text-anchor="middle" x="95.86" y="-123.06" font-family="Times,serif" font-size="8.00">insert</text>
+</g>
+<!-- EnProgreso -->
+<g id="node3" class="node">
+<title>EnProgreso</title>
+<ellipse fill="none" stroke="black" cx="300.38" cy="-82.66" rx="36.41" ry="36.41"></ellipse>
+<text text-anchor="middle" x="300.38" y="-85.66" font-family="Times,serif" font-size="10.00">En</text>
+<text text-anchor="middle" x="300.38" y="-73.66" font-family="Times,serif" font-size="10.00">Progreso</text>
+</g>
+<!-- Pendiente&#45;&gt;EnProgreso -->
+<g id="edge2" class="edge">
+<title>Pendiente-&gt;EnProgreso</title>
+<path fill="none" stroke="green" d="M179.53,-96.77C187.58,-89.81 197.21,-83.11 207.42,-79.46 222.09,-74.22 238.92,-73.44 254.14,-74.48"></path>
+<polygon fill="green" stroke="green" points="254.09,-77.99 264.38,-75.45 254.76,-71.02 254.09,-77.99"></polygon>
+<text text-anchor="middle" x="226.67" y="-90.66" font-family="Times,serif" font-size="8.00">manual:</text>
+<text text-anchor="middle" x="226.67" y="-81.06" font-family="Times,serif" font-size="8.00">drag/click</text>
+</g>
+<!-- Terminada -->
+<g id="node4" class="node">
+<title>Terminada</title>
+<ellipse fill="none" stroke="black" cx="443.15" cy="-154.66" rx="35.82" ry="35.82"></ellipse>
+<ellipse fill="none" stroke="black" cx="443.15" cy="-154.66" rx="39.83" ry="39.83"></ellipse>
+<text text-anchor="middle" x="443.15" y="-151.66" font-family="Times,serif" font-size="10.00">Terminada</text>
+</g>
+<!-- Pendiente&#45;&gt;Terminada -->
+<g id="edge6" class="edge">
+<title>Pendiente-&gt;Terminada</title>
+<path fill="none" stroke="red" stroke-dasharray="5,2" d="M177.16,-146.65C185.47,-155.37 195.87,-164.04 207.42,-168.66 268.81,-193.24 346.49,-181.11 395.26,-168.89"></path>
+<polygon fill="red" stroke="red" points="396.43,-172.2 405.22,-166.29 394.66,-165.43 396.43,-172.2"></polygon>
+<text text-anchor="middle" x="300.38" y="-185.06" font-family="Times,serif" font-size="8.00">BLOQUEADO</text>
+</g>
+<!-- EnProgreso&#45;&gt;Pendiente -->
+<g id="edge3" class="edge">
+<title>EnProgreso-&gt;Pendiente</title>
+<path fill="none" stroke="green" d="M265.23,-93.15C258.83,-95.04 252.19,-96.95 245.93,-98.66 230.61,-102.85 213.71,-107.12 198.8,-110.77"></path>
+<polygon fill="green" stroke="green" points="197.73,-107.43 188.84,-113.19 199.38,-114.23 197.73,-107.43"></polygon>
+<text text-anchor="middle" x="226.67" y="-119.66" font-family="Times,serif" font-size="8.00">manual:</text>
+<text text-anchor="middle" x="226.67" y="-110.06" font-family="Times,serif" font-size="8.00">if WIP&gt;min</text>
+</g>
+<!-- EnProgreso&#45;&gt;Terminada -->
+<g id="edge4" class="edge">
+<title>EnProgreso-&gt;Terminada</title>
+<path fill="none" stroke="green" d="M335.96,-91.99C351.56,-96.86 369.94,-103.56 385.49,-111.86 391.84,-115.26 398.25,-119.33 404.35,-123.6"></path>
+<polygon fill="green" stroke="green" points="402.31,-126.44 412.45,-129.49 406.43,-120.78 402.31,-126.44"></polygon>
+<text text-anchor="middle" x="370.16" y="-133.26" font-family="Times,serif" font-size="8.00">manual</text>
+<text text-anchor="middle" x="370.16" y="-123.66" font-family="Times,serif" font-size="8.00">OR</text>
+<text text-anchor="middle" x="370.16" y="-114.06" font-family="Times,serif" font-size="8.00">auto:TTL</text>
+</g>
+<!-- Cancelada -->
+<g id="node5" class="node">
+<title>Cancelada</title>
+<ellipse fill="none" stroke="black" cx="443.15" cy="-38.66" rx="34.81" ry="34.81"></ellipse>
+<ellipse fill="none" stroke="black" cx="443.15" cy="-38.66" rx="38.82" ry="38.82"></ellipse>
+<text text-anchor="middle" x="443.15" y="-35.66" font-family="Times,serif" font-size="10.00">Cancelada</text>
+</g>
+<!-- EnProgreso&#45;&gt;Cancelada -->
+<g id="edge5" class="edge">
+<title>EnProgreso-&gt;Cancelada</title>
+<path fill="none" stroke="green" d="M333.14,-66.55C340.17,-63.38 347.66,-60.28 354.83,-57.86 367.61,-53.55 381.76,-49.96 394.9,-47.09"></path>
+<polygon fill="green" stroke="green" points="395.63,-50.51 404.7,-45.03 394.19,-43.66 395.63,-50.51"></polygon>
+<text text-anchor="middle" x="370.16" y="-79.26" font-family="Times,serif" font-size="8.00">manual</text>
+<text text-anchor="middle" x="370.16" y="-69.66" font-family="Times,serif" font-size="8.00">OR</text>
+<text text-anchor="middle" x="370.16" y="-60.06" font-family="Times,serif" font-size="8.00">auto:TTL</text>
+</g>
+<!-- Terminada&#45;&gt;Pendiente -->
+<g id="edge7" class="edge">
+<title>Terminada-&gt;Pendiente</title>
+<path fill="none" stroke="red" stroke-dasharray="5,2" d="M403.38,-151.82C356.73,-148.15 276.08,-140.97 207.42,-130.66 204.61,-130.24 201.72,-129.77 198.81,-129.27"></path>
+<polygon fill="red" stroke="red" points="199.42,-125.82 188.96,-127.46 198.17,-132.71 199.42,-125.82"></polygon>
+<text text-anchor="middle" x="300.38" y="-148.06" font-family="Times,serif" font-size="8.00">BLOQUEADO</text>
+</g>
+<!-- Cancelada&#45;&gt;Pendiente -->
+<g id="edge8" class="edge">
+<title>Cancelada-&gt;Pendiente</title>
+<path fill="none" stroke="red" stroke-dasharray="5,2" d="M405.64,-28.78C368.89,-20.6 311.05,-12.59 263.93,-28.06 231.73,-38.63 203.19,-64.73 183.72,-86.53"></path>
+<polygon fill="red" stroke="red" points="180.87,-84.48 176.97,-94.34 186.16,-89.07 180.87,-84.48"></polygon>
+<text text-anchor="middle" x="300.38" y="-30.06" font-family="Times,serif" font-size="8.00">BLOQUEADO</text>
+</g>
+</g>
+</svg>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-task-fsm-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;1: Máquina de estados de Tarea
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="sec-flujo-checkout" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="sec-flujo-checkout"><span class="header-section-number">1.5</span> Ejemplo: Flujo de Checkout</h2>
+<section id="sec-checkout-states" class="level6">
+<h6 class="anchored" data-anchor-id="sec-checkout-states">Estados de Checkout</h6>
+<ul>
+<li><strong>cart_review:</strong> Revisando carrito</li>
+<li><strong>payment_method:</strong> Seleccionando método de pago</li>
+<li><strong>payment_processing:</strong> Procesando pago</li>
+<li><strong>payment_success:</strong> Pago exitoso</li>
+<li><strong>payment_error:</strong> Error en pago</li>
+</ul>
+<p><strong>Estado inicial:</strong> cart_review</p>
+<p><strong>Estados finales:</strong> payment_success</p>
+<hr>
+</section>
+<section id="sec-checkout-transitions" class="level6">
+<h6 class="anchored" data-anchor-id="sec-checkout-transitions">Transiciones de Checkout</h6>
+<p><strong>Permitidas:</strong></p>
+<pre class="plaintext"><code>cart_review → payment_method
+  Trigger: Click "Proceder al pago"
+  Condición: Carrito no vacío
+
+payment_method → payment_processing
+  Trigger: Click "Confirmar pago"
+  Condición: Método seleccionado
+
+payment_processing → payment_success
+  Trigger: Auto (respuesta exitosa del gateway)
+
+payment_processing → payment_error
+  Trigger: Auto (respuesta fallida del gateway)
+
+payment_error → payment_method
+  Trigger: Click "Reintentar"
+
+payment_error → cart_review
+  Trigger: Click "Volver al carrito"</code></pre>
+<p><strong>Bloqueadas:</strong></p>
+<pre class="plaintext"><code>cart_review → payment_processing
+  Razón: Debe pasar por payment_method
+
+payment_success → *
+  Razón: Estado final</code></pre>
+<hr>
+</section>
+<section id="fig-checkout-flow" class="level6">
+<h6 class="anchored" data-anchor-id="fig-checkout-flow">Diagrama de Flujo de Checkout</h6>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div id="fig-checkout-flow" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-checkout-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<svg width="672" height="480" viewbox="0.00 0.00 196.01 433.98" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 429.98)">
+<title>CheckoutFlow</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-429.98 192.01,-429.98 192.01,4 -4,4"></polygon>
+<!-- Start -->
+<g id="node1" class="node">
+<title>Start</title>
+<polygon fill="none" stroke="black" points="137.27,-425.98 89.84,-407.98 137.27,-389.98 184.7,-407.98 137.27,-425.98"></polygon>
+<polyline fill="none" stroke="black" points="101.06,-412.23 101.06,-403.72 "></polyline>
+<polyline fill="none" stroke="black" points="126.05,-394.23 148.49,-394.23 "></polyline>
+<polyline fill="none" stroke="black" points="173.48,-403.72 173.48,-412.23 "></polyline>
+<polyline fill="none" stroke="black" points="148.49,-421.72 126.05,-421.72 "></polyline>
+<text text-anchor="middle" x="137.27" y="-403.78" font-family="Times,serif" font-size="14.00">Inicio</text>
+</g>
+<!-- cart_review -->
+<g id="node2" class="node">
+<title>cart_review</title>
+<polygon fill="none" stroke="black" points="166.54,-352.78 108,-352.78 108,-311.57 166.54,-311.57 166.54,-352.78"></polygon>
+<text text-anchor="middle" x="137.27" y="-336.38" font-family="Times,serif" font-size="14.00">Revisar</text>
+<text text-anchor="middle" x="137.27" y="-319.58" font-family="Times,serif" font-size="14.00">Carrito</text>
+</g>
+<!-- Start&#45;&gt;cart_review -->
+<g id="edge1" class="edge">
+<title>Start-&gt;cart_review</title>
+<path fill="none" stroke="black" d="M137.27,-389.86C137.27,-381.9 137.27,-372.2 137.27,-363.09"></path>
+<polygon fill="black" stroke="black" points="140.77,-362.81 137.27,-352.81 133.77,-362.81 140.77,-362.81"></polygon>
+</g>
+<!-- payment_method -->
+<g id="node3" class="node">
+<title>payment_method</title>
+<polygon fill="none" stroke="black" points="141.82,-258.38 64.72,-258.38 64.72,-217.17 141.82,-217.17 141.82,-258.38"></polygon>
+<text text-anchor="middle" x="103.27" y="-241.98" font-family="Times,serif" font-size="14.00">Método de</text>
+<text text-anchor="middle" x="103.27" y="-225.18" font-family="Times,serif" font-size="14.00">Pago</text>
+</g>
+<!-- cart_review&#45;&gt;payment_method -->
+<g id="edge2" class="edge">
+<title>cart_review-&gt;payment_method</title>
+<path fill="none" stroke="black" d="M118.02,-311.39C113.77,-305.95 109.8,-299.77 107.3,-293.38 104.29,-285.66 102.86,-276.86 102.29,-268.62"></path>
+<polygon fill="black" stroke="black" points="105.79,-268.48 101.96,-258.6 98.79,-268.71 105.79,-268.48"></polygon>
+<text text-anchor="middle" x="132.75" y="-280.78" font-family="Times,serif" font-size="14.00">proceder</text>
+</g>
+<!-- payment_processing -->
+<g id="node4" class="node">
+<title>payment_processing</title>
+<polygon fill="none" stroke="black" points="80.31,-163.98 0.23,-163.98 0.23,-122.77 80.31,-122.77 80.31,-163.98"></polygon>
+<text text-anchor="middle" x="40.27" y="-147.58" font-family="Times,serif" font-size="14.00">Procesando</text>
+<text text-anchor="middle" x="40.27" y="-130.78" font-family="Times,serif" font-size="14.00">Pago</text>
+</g>
+<!-- payment_method&#45;&gt;payment_processing -->
+<g id="edge3" class="edge">
+<title>payment_method-&gt;payment_processing</title>
+<path fill="none" stroke="black" d="M64.5,-217.23C57.72,-212.16 51.45,-206.09 47.08,-198.98 42.56,-191.63 40.38,-182.67 39.45,-174.16"></path>
+<polygon fill="black" stroke="black" points="42.95,-173.9 38.87,-164.12 35.96,-174.31 42.95,-173.9"></polygon>
+<text text-anchor="middle" x="74.87" y="-186.38" font-family="Times,serif" font-size="14.00">confirmar</text>
+</g>
+<!-- payment_success -->
+<g id="node5" class="node">
+<title>payment_success</title>
+<ellipse fill="none" stroke="black" cx="38.27" cy="-34.89" rx="30.79" ry="30.79"></ellipse>
+<ellipse fill="none" stroke="black" cx="38.27" cy="-34.89" rx="34.78" ry="34.78"></ellipse>
+<text text-anchor="middle" x="38.27" y="-30.69" font-family="Times,serif" font-size="14.00">Éxito</text>
+</g>
+<!-- payment_processing&#45;&gt;payment_success -->
+<g id="edge4" class="edge">
+<title>payment_processing-&gt;payment_success</title>
+<path fill="none" stroke="black" d="M39.89,-122.35C39.67,-110.52 39.38,-95.05 39.11,-80.47"></path>
+<polygon fill="black" stroke="black" points="42.6,-80 38.91,-70.07 35.6,-80.14 42.6,-80"></polygon>
+<text text-anchor="middle" x="47.27" y="-91.98" font-family="Times,serif" font-size="14.00">ok</text>
+</g>
+<!-- payment_error -->
+<g id="node6" class="node">
+<title>payment_error</title>
+<polygon fill="none" stroke="black" points="145.27,-52.89 91.27,-52.89 91.27,-16.89 145.27,-16.89 145.27,-52.89"></polygon>
+<text text-anchor="middle" x="118.27" y="-30.69" font-family="Times,serif" font-size="14.00">Error</text>
+</g>
+<!-- payment_processing&#45;&gt;payment_error -->
+<g id="edge5" class="edge">
+<title>payment_processing-&gt;payment_error</title>
+<path fill="none" stroke="black" d="M54.94,-122.35C67.65,-105 86.09,-79.82 99.8,-61.11"></path>
+<polygon fill="black" stroke="black" points="102.64,-63.15 105.72,-53.02 96.99,-59.01 102.64,-63.15"></polygon>
+<text text-anchor="middle" x="88.6" y="-91.98" font-family="Times,serif" font-size="14.00">fail</text>
+</g>
+<!-- payment_error&#45;&gt;cart_review -->
+<g id="edge7" class="edge">
+<title>payment_error-&gt;cart_review</title>
+<path fill="none" stroke="black" d="M123.95,-52.95C129.49,-70.29 137.73,-98.01 142.27,-122.58 154.75,-190.16 153.39,-207.91 156.27,-276.58 156.58,-284.04 157.99,-286.11 156.27,-293.38 155.59,-296.26 154.65,-299.17 153.55,-302.03"></path>
+<polygon fill="black" stroke="black" points="150.23,-300.88 149.35,-311.44 156.62,-303.73 150.23,-300.88"></polygon>
+<text text-anchor="middle" x="170.14" y="-186.38" font-family="Times,serif" font-size="14.00">cancel</text>
+</g>
+<!-- payment_error&#45;&gt;payment_method -->
+<g id="edge6" class="edge">
+<title>payment_error-&gt;payment_method</title>
+<path fill="none" stroke="black" d="M116.99,-53C114.44,-87.22 108.67,-164.46 105.48,-207.1"></path>
+<polygon fill="black" stroke="black" points="101.99,-206.92 104.73,-217.15 108.97,-207.44 101.99,-206.92"></polygon>
+<text text-anchor="middle" x="125.48" y="-139.18" font-family="Times,serif" font-size="14.00">retry</text>
+</g>
+</g>
+</svg>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-checkout-flow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;2: Flujo de Checkout
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="def-patron-eventos" class="level2" data-number="1.6">
+<h2 data-number="1.6" class="anchored" data-anchor-id="def-patron-eventos"><span class="header-section-number">1.6</span> Patrón: Eventos y Acciones</h2>
+<p><strong>Template:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## Eventos de {Componente} {#sec-{componente}-events}</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Evento <span class="pp">|</span> Trigger <span class="pp">|</span> Acción <span class="pp">|</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="pp">|--------|---------|--------|</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> evento1 <span class="pp">|</span> user click <span class="pp">|</span> Abrir <span class="co">[</span><span class="ot">Modal</span><span class="co">](#def-modal)</span> <span class="pp">|</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> evento2 <span class="pp">|</span> drag_start <span class="pp">|</span> Iniciar arrastre <span class="pp">|</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> evento3 <span class="pp">|</span> drop <span class="pp">|</span> Validar transición, aplicar si válida <span class="pp">|</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Ejemplo:</strong></p>
+<section id="sec-card-tarea-events" class="level6">
+<h6 class="anchored" data-anchor-id="sec-card-tarea-events">Eventos de Card Tarea</h6>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Evento</th>
+<th>Trigger</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>click</td>
+<td>User click en card</td>
+<td>Abrir <a href="#def-modal-detalle">Modal Detalle</a></td>
+</tr>
+<tr class="even">
+<td>click_cancel</td>
+<td>User click en botón cancelar</td>
+<td>Abrir <a href="#def-modal-cancelar">Modal Cancelar</a></td>
+</tr>
+<tr class="odd">
+<td>drag_start</td>
+<td>User inicia drag</td>
+<td>Capturar estado actual, iniciar drag</td>
+</tr>
+<tr class="even">
+<td>drag_end</td>
+<td>User suelta card</td>
+<td>Aplicar transición si es válida</td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+</section>
+<section id="def-patron-flujo-multipantalla" class="level2" data-number="1.7">
+<h2 data-number="1.7" class="anchored" data-anchor-id="def-patron-flujo-multipantalla"><span class="header-section-number">1.7</span> Patrón: Flujo de Usuario Multi-Pantalla</h2>
+<p><strong>Template:</strong></p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">## Flujo: {Nombre del Flujo} {#sec-flow-{nombre}}</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>**Objetivo:** Descripción</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>**Pantallas involucradas:**</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Pantalla 1</span><span class="co">](#sec-pantalla-1)</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="co">[</span><span class="ot">Pantalla 2</span><span class="co">](#sec-pantalla-2)</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>**Pasos:**</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>Usuario en <span class="co">[</span><span class="ot">Pantalla 1</span><span class="co">](#sec-pantalla-1)</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>Acción: {evento}</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>Navega a <span class="co">[</span><span class="ot">Pantalla 2</span><span class="co">](#sec-pantalla-2)</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>...</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>Resultado final: {outcome}</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>**Diagrama:** Ver <span class="co">[</span><span class="ot">figura</span><span class="co">](#fig-flow-{nombre})</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Ejemplo:</strong></p>
+<section id="sec-flow-crear-asignar-tarea" class="level6">
+<h6 class="anchored" data-anchor-id="sec-flow-crear-asignar-tarea">Flujo: Crear y Asignar Tarea</h6>
+<p><strong>Objetivo:</strong> Crear una nueva tarea y asignarla a una actividad.</p>
+<p><strong>Pantallas involucradas:</strong> - <a href="#sec-dashboard">Dashboard</a> - <a href="#def-modal-crear-tarea">Crear Tarea (Modal)</a> - <a href="#sec-kanban">Kanban</a></p>
+<p><strong>Pasos:</strong></p>
+<ol type="1">
+<li>Usuario en <a href="#sec-dashboard">Dashboard</a></li>
+<li>Click en botón “Nueva Tarea”</li>
+<li>Abre <a href="#def-modal-crear-tarea">Modal Crear Tarea</a></li>
+<li>Usuario completa formulario (nombre, actividad, etc.)</li>
+<li>Click “Crear”</li>
+<li>Validación: <a href="#inv-tarea-validation">Regla de Validación de Tarea</a></li>
+<li>Si válido: Crear tarea en estado “InActivity”</li>
+<li>Cerrar modal</li>
+<li>(Opcional) Navegar a <a href="#sec-kanban">Kanban</a> de la actividad</li>
+</ol>
+<p><strong>Diagrama:</strong></p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div id="fig-flow-crear-tarea" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-flow-crear-tarea-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<svg width="672" height="480" viewbox="0.00 0.00 276.77 432.80" xmlns="http://www.w3.org/2000/svg" xlink="http://www.w3.org/1999/xlink" style="; max-width: none; max-height: none">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 428.8)">
+<title>CreateTaskFlow</title>
+<polygon fill="white" stroke="transparent" points="-4,4 -4,-428.8 272.77,-428.8 272.77,4 -4,4"></polygon>
+<!-- dashboard -->
+<g id="node1" class="node">
+<title>dashboard</title>
+<polygon fill="none" stroke="black" points="220.83,-424.8 144.53,-424.8 144.53,-388.8 220.83,-388.8 220.83,-424.8"></polygon>
+<text text-anchor="middle" x="182.68" y="-402.6" font-family="Times,serif" font-size="14.00">Dashboard</text>
+</g>
+<!-- modal -->
+<g id="node2" class="node">
+<title>modal</title>
+<polygon fill="none" stroke="black" points="181.13,-319 98.23,-319 98.23,-277.8 181.13,-277.8 181.13,-319"></polygon>
+<text text-anchor="middle" x="139.68" y="-302.6" font-family="Times,serif" font-size="14.00">Modal</text>
+<text text-anchor="middle" x="139.68" y="-285.8" font-family="Times,serif" font-size="14.00">Crear Tarea</text>
+</g>
+<!-- dashboard&#45;&gt;modal -->
+<g id="edge1" class="edge">
+<title>dashboard-&gt;modal</title>
+<path fill="none" stroke="black" d="M155.13,-388.62C149.37,-383.63 144.05,-377.64 140.79,-370.8 134.72,-358.09 133.82,-342.59 134.7,-329.29"></path>
+<polygon fill="black" stroke="black" points="138.2,-329.49 135.72,-319.19 131.23,-328.79 138.2,-329.49"></polygon>
+<text text-anchor="middle" x="176.63" y="-358.2" font-family="Times,serif" font-size="14.00">click</text>
+<text text-anchor="middle" x="176.63" y="-341.4" font-family="Times,serif" font-size="14.00">Nueva Tarea</text>
+</g>
+<!-- validate -->
+<g id="node3" class="node">
+<title>validate</title>
+<polygon fill="none" stroke="black" points="141.68,-224.8 85.06,-206.8 141.68,-188.8 198.3,-206.8 141.68,-224.8"></polygon>
+<text text-anchor="middle" x="141.68" y="-202.6" font-family="Times,serif" font-size="14.00">Validar</text>
+</g>
+<!-- modal&#45;&gt;validate -->
+<g id="edge2" class="edge">
+<title>modal-&gt;validate</title>
+<path fill="none" stroke="black" d="M140.13,-277.51C140.4,-265.07 140.76,-248.85 141.07,-235.2"></path>
+<polygon fill="black" stroke="black" points="144.58,-234.99 141.3,-224.91 137.58,-234.83 144.58,-234.99"></polygon>
+<text text-anchor="middle" x="159.74" y="-247" font-family="Times,serif" font-size="14.00">submit</text>
+</g>
+<!-- success -->
+<g id="node4" class="node">
+<title>success</title>
+<polygon fill="none" stroke="black" points="258.22,-135.8 139.14,-135.8 139.14,-94.6 258.22,-94.6 258.22,-135.8"></polygon>
+<text text-anchor="middle" x="198.68" y="-119.4" font-family="Times,serif" font-size="14.00">Tarea Creada</text>
+<text text-anchor="middle" x="198.68" y="-102.6" font-family="Times,serif" font-size="14.00">Estado: InActivity</text>
+</g>
+<!-- validate&#45;&gt;success -->
+<g id="edge3" class="edge">
+<title>validate-&gt;success</title>
+<path fill="none" stroke="black" d="M150.84,-191.4C158.84,-178.83 170.68,-160.21 180.58,-144.65"></path>
+<polygon fill="black" stroke="black" points="183.73,-146.22 186.15,-135.9 177.83,-142.46 183.73,-146.22"></polygon>
+<text text-anchor="middle" x="190.57" y="-158.2" font-family="Times,serif" font-size="14.00">válido</text>
+</g>
+<!-- error -->
+<g id="node5" class="node">
+<title>error</title>
+<polygon fill="none" stroke="black" points="93.54,-133.2 -0.18,-133.2 -0.18,-97.2 93.54,-97.2 93.54,-133.2"></polygon>
+<text text-anchor="middle" x="46.68" y="-111" font-family="Times,serif" font-size="14.00">Mostrar Error</text>
+</g>
+<!-- validate&#45;&gt;error -->
+<g id="edge4" class="edge">
+<title>validate-&gt;error</title>
+<path fill="none" stroke="black" d="M128.07,-192.96C113.52,-179.24 90.13,-157.18 72.15,-140.22"></path>
+<polygon fill="black" stroke="black" points="74.5,-137.62 64.82,-133.31 69.69,-142.71 74.5,-137.62"></polygon>
+<text text-anchor="middle" x="126.02" y="-158.2" font-family="Times,serif" font-size="14.00">inválido</text>
+</g>
+<!-- success&#45;&gt;dashboard -->
+<g id="edge7" class="edge">
+<title>success-&gt;dashboard</title>
+<path fill="none" stroke="black" d="M207.45,-135.84C209.6,-141.58 211.59,-147.94 212.68,-154 229.68,-248.84 246.11,-280.43 212.68,-370.8 211.45,-374.13 209.75,-377.35 207.77,-380.41"></path>
+<polygon fill="black" stroke="black" points="204.87,-378.44 201.64,-388.54 210.46,-382.66 204.87,-378.44"></polygon>
+<text text-anchor="middle" x="249.73" y="-247" font-family="Times,serif" font-size="14.00">quedar</text>
+</g>
+<!-- kanban -->
+<g id="node6" class="node">
+<title>kanban</title>
+<polygon fill="none" stroke="black" points="235.21,-41.4 162.15,-41.4 162.15,-0.2 235.21,-0.2 235.21,-41.4"></polygon>
+<text text-anchor="middle" x="198.68" y="-25" font-family="Times,serif" font-size="14.00">Kanban</text>
+<text text-anchor="middle" x="198.68" y="-8.2" font-family="Times,serif" font-size="14.00">(opcional)</text>
+</g>
+<!-- success&#45;&gt;kanban -->
+<g id="edge6" class="edge">
+<title>success-&gt;kanban</title>
+<path fill="none" stroke="black" d="M198.68,-94.15C198.68,-81.72 198.68,-65.51 198.68,-51.59"></path>
+<polygon fill="black" stroke="black" points="202.18,-51.49 198.68,-41.49 195.18,-51.49 202.18,-51.49"></polygon>
+<text text-anchor="middle" x="220.83" y="-63.8" font-family="Times,serif" font-size="14.00">navegar</text>
+</g>
+<!-- error&#45;&gt;modal -->
+<g id="edge5" class="edge">
+<title>error-&gt;modal</title>
+<path fill="none" stroke="black" d="M38.18,-133.49C28.46,-155.9 15.78,-195.57 31.38,-224.8 43.79,-248.06 67.32,-265.18 89.28,-276.93"></path>
+<polygon fill="black" stroke="black" points="87.74,-280.08 98.24,-281.49 90.91,-273.84 87.74,-280.08"></polygon>
+<text text-anchor="middle" x="53.83" y="-202.6" font-family="Times,serif" font-size="14.00">corregir</text>
+</g>
+</g>
+</svg>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flow-crear-tarea-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figura&nbsp;3: Flujo de Creación de Tarea
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="sec-reglas-validacion-flujos" class="level2" data-number="1.8">
+<h2 data-number="1.8" class="anchored" data-anchor-id="sec-reglas-validacion-flujos"><span class="header-section-number">1.8</span> Reglas de Validación de Flujos</h2>
+<section id="inv-transition-validation" class="level6">
+<h6 class="anchored" data-anchor-id="inv-transition-validation">Regla: Validación de Transiciones</h6>
+<p><strong>Enunciado:</strong></p>
+<p>Antes de aplicar cualquier transición de estado, DEBE validarse contra <a href="#sec-task-transitions">Transiciones Permitidas</a>.</p>
+<p><strong>Pseudocódigo:</strong></p>
+<pre><code>function validarTransicion(entidad, estadoActual, nuevoEstado):
+    if (estadoActual, nuevoEstado) in TRANSICIONES_PERMITIDAS:
+        return OK
+    else:
+        mostrar [Alert Error](#def-alert-error): "Transición no permitida"
+        return BLOCKED</code></pre>
+<p><strong>Implementación en compilación:</strong> Ver <a href="#inv-preservacion-seguridad">preservación de seguridad</a>.</p>
+<hr>
+</section>
+<section id="inv-final-states-immutable" class="level6">
+<h6 class="anchored" data-anchor-id="inv-final-states-immutable">Regla: Estados Finales Inmutables</h6>
+<p><strong>Enunciado:</strong></p>
+<p>Estados marcados como “finales” (ej: Terminada, Cancelada) NO pueden transicionar a ningún otro estado.</p>
+<p><strong>Formalización:</strong></p>
+<pre><code>∀ estado_final ∈ ESTADOS_FINALES.
+  ∀ otro_estado.
+    (estado_final, otro_estado) ∉ TRANSICIONES_PERMITIDAS</code></pre>
+<hr>
+</section>
+</section>
+<section id="sec-herramientas-flujos" class="level2" data-number="1.9">
+<h2 data-number="1.9" class="anchored" data-anchor-id="sec-herramientas-flujos"><span class="header-section-number">1.9</span> Herramientas de Documentación de Flujos</h2>
+<p><strong>Texto explícito:</strong> Listar estados y transiciones (ver plantillas arriba)</p>
+<p><strong>Graphviz DOT:</strong> Diagramas FSM y flujos (ver <a href="#sec-dot">sección de DOT</a>)</p>
+<p><strong>Tablas:</strong> Matrices de transición</p>
+<p><strong>Ejemplo de matriz:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 24%">
+<col style="width: 15%">
+<col style="width: 14%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Desde ↓ / Hacia →</th>
+<th>InActivity</th>
+<th>Pendiente</th>
+<th>En Progreso</th>
+<th>Terminada</th>
+<th>Cancelada</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>InActivity</strong></td>
+<td>-</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr class="even">
+<td><strong>Pendiente</strong></td>
+<td>❌</td>
+<td>-</td>
+<td>✅</td>
+<td>❌</td>
+<td>❌</td>
+</tr>
+<tr class="odd">
+<td><strong>En Progreso</strong></td>
+<td>❌</td>
+<td>✅*</td>
+<td>-</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td><strong>Terminada</strong></td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>-</td>
+<td>❌</td>
+</tr>
+<tr class="odd">
+<td><strong>Cancelada</strong></td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>❌</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>* Solo si WIP &gt; min_wip</p>
+<hr>
+<p><strong>Siguiente:</strong> <a href="#sec-cat-navegacion">Navegación</a> - Sidebar, Topbar, Breadcrumb, menús.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            // default icon
+            link.classList.add("external");
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
