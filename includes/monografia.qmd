@@ -1,0 +1,323 @@
+# Monografía fundacional: Sistema de Diseño ASCII-First con Referencias Cruzadas Quarto para Co-diseño Humano–LLM y Compilación a Bootstrap/jQuery {#sec-monografia-fundacional}
+
+## Resumen {#sec-resumen}
+
+Este documento funda un sistema de diseño UI/UX cuyo objetivo principal es **compartir especificaciones de interfaz semánticamente legibles por humanos y por modelos de lenguaje (LLMs)**, manteniendo **bajo costo de tokens**, **alta trazabilidad en Git**, y **convertibilidad determinista** hacia prototipos ejecutables. El sistema adopta como representación ideal y primaria el **arte ASCII** (ASCII-first). Sin embargo, dado que los LLMs presentan dificultades sistemáticas para interpretar con precisión **elementos ASCII multilínea** (por fragilidad bidimensional y dependencia de conteo de caracteres), el sistema incorpora **referencias cruzadas de Quarto** como mecanismo formal de modularidad, reutilización y reducción de ambigüedad: los componentes multilínea se definen una vez y se invocan por referencia.
+
+La metodología completa define: (i) la estructura de artefactos en Quarto (`.qmd`), (ii) un proceso de **renderizado** a un Markdown unificado para evaluación iterativa por LLM, y (iii) un proceso de **compilación** (traducción) desde la especificación ASCII + referencias hacia una UI ejecutable en **Bootstrap + jQuery (CDN)**, optimizada por brevedad.
+
+Este texto se redacta con consistencia deliberada para su análisis mediante lógica de predicados y formalización en Coq, proponiendo definiciones, invariantes y obligaciones de prueba.
+
+---
+
+## 1. Propósito y alcance {#sec-proposito}
+
+### 1.1 Propósito {#sec-proposito-1}
+
+Definir un sistema de diseño que cumpla simultáneamente:
+
+1. **Primacía ASCII**: la interfaz se describe, ante todo, como composición visual ASCII y narrativa de reglas observables.
+2. **Interoperabilidad humano–LLM**: el mismo artefacto debe ser utilizable por humanos (lectura directa) y por LLMs (síntesis/transformación).
+3. **Evolución controlada**: todo el diseño vive en Git como texto; es diffeable, revisable y trazable.
+4. **Compilación**: la especificación puede traducirse a UI ejecutable (Bootstrap/jQuery) sin convertir HTML en fuente de verdad.
+
+### 1.2 Alcance {#sec-alcance}
+
+El sistema especifica **interfaces y comportamiento observable** (estados, transiciones, reglas, microcopy, vacíos, errores). No especifica estilo visual de alta fidelidad (tipografía, espaciado exacto, tokens de diseño) como fuente primaria.
+
+---
+
+## 2. Principios fundacionales {#sec-principios}
+
+### 2.1 Principio ASCII-first {#inv-ascii-first}
+
+**Ideal normativo:** toda pantalla tiene una representación ASCII suficiente para comunicar jerarquía, componentes presentes y flujo de interacción.
+
+**Restricción práctica:** los elementos ASCII multilínea (p. ej., botones de 3 líneas, cards complejas, modales) son propensos a errores de interpretación por LLM.
+
+**Solución formal:** Quarto provee referencias cruzadas. El sistema impone:
+
+* **Definir una sola vez** cada componente multilínea como `Definición` `{#def-...}`.
+* **Invocarlo por referencia** (`@def-...` o `(#def-...)`) desde pantallas.
+
+Esto preserva ASCII-first sin exigir al LLM reconstrucción geométrica bidimensional repetida.
+
+### 2.2 Principio de separación: contrato vs producto {#inv-contrato-vs-producto}
+
+* **Contrato**: especificación en `.qmd` (ASCII + reglas + referencias).
+* **Producto**: HTML/JS compilado (Bootstrap/jQuery) para visualización y captura.
+
+El producto compilado no sustituye al contrato.
+
+### 2.3 Principio de determinismo de lectura {#inv-determinismo}
+
+El significado de la especificación no depende de contexto implícito. Toda regla, transición y estado debe estar enumerado y referenciado. El lector (humano o LLM) no debe “inferir” reglas faltantes.
+
+---
+
+## 3. Modelo formal mínimo {#sec-modelo-formal}
+
+Esta sección define objetos y relaciones para análisis con lógica de predicados y formalización en Coq.
+
+### 3.1 Tipos y universos {#sec-tipos}
+
+Sea:
+
+* `ScreenId`, `DefId`: identificadores de pantallas y definiciones.
+* `Block`: bloque de texto ASCII o DOT.
+* `Ref`: referencia cruzada (apunta a un `DefId` o `ScreenId`).
+* `QDoc`: documento Quarto compuesto por secciones con IDs, texto y bloques.
+* `Spec`: especificación completa (conjunto finito de `QDoc`).
+
+### 3.2 Estructura de una pantalla {#sec-screen-structure}
+
+Una pantalla es una sección con:
+
+1. `id : ScreenId`
+2. `purpose : Text`
+3. `rules : list Rule`
+4. `ascii : Block` (obligatorio)
+5. `refs : list Ref` (posible vacío)
+6. `optional dot : Block` (opcional)
+
+**Invariante (ASCII obligatorio):**
+Para toda pantalla `s`, `ascii(s)` existe y es no vacío.
+
+### 3.3 Definiciones reutilizables {#sec-def-structure}
+
+Una definición reutilizable es una sección con:
+
+1. `id : DefId`
+2. `ascii : Block` (típicamente multilínea)
+3. `contract : Text` (opcional pero recomendado)
+
+**Invariante (definición resoluble):**
+Si existe una referencia a `d : DefId`, entonces existe exactamente una definición con ese `d`.
+
+---
+
+## 4. Referencias cruzadas como mecanismo de desfragilización {#sec-crossrefs}
+
+### 4.1 Definición de resolución {#sec-resolucion}
+
+Sea `Resolve : Spec -> (Ref -> option Definition)` una función que, dada la especificación, resuelve cada referencia a su definición.
+
+### 4.2 Expansión controlada {#sec-expansion}
+
+Sea `Expand : Spec -> Spec` una transformación que:
+
+* reemplaza cada referencia `@def-x` por una forma canónica de invocación (p. ej., un “include textual” o un enlace), según modo de salida,
+* preserva IDs y estructura de secciones.
+
+**Obligaciones de prueba sugeridas:**
+
+1. **Integridad referencial:** toda referencia en `Spec` resuelve.
+2. **Determinismo:** `Expand(Spec)` es único para un `Spec` dado.
+3. **Idempotencia:** `Expand(Expand(Spec)) = Expand(Spec)`.
+
+Estas propiedades son centrales para que el sistema sea apto para verificación.
+
+### 4.3 Razón técnica (multilínea) {#sec-razon-multilinea}
+
+Los LLMs tienden a fallar en:
+
+* alineaciones y anchuras exactas,
+* mantenimiento de bordes y cajas,
+* conteo de espacios,
+* consistencia entre múltiples copias de un mismo componente.
+
+El uso de crossrefs reduce el problema a:
+
+* **una sola definición multilínea** (una sola fuente ASCII),
+* **múltiples invocaciones de una línea** (referencias), que son robustas para LLM.
+
+---
+
+## 5. Graphviz DOT como lenguaje auxiliar (no primario) {#sec-dot}
+
+### 5.1 Rol de DOT {#sec-dot-rol}
+
+DOT se utiliza exclusivamente cuando aporta semántica no expresable de forma estable en ASCII, por ejemplo:
+
+* grafos de navegación,
+* jerarquías de dominio,
+* máquinas de estados.
+
+**Regla de subordinación:** DOT no reemplaza el ASCII de pantalla; lo complementa.
+
+### 5.2 Correspondencia con reglas {#sec-dot-correspondencia}
+
+Cuando una transición o relación existe en reglas, debe existir (si aplica) en el grafo DOT correspondiente, y viceversa. Esto permite chequeos automáticos de consistencia.
+
+---
+
+## 6. Artefactos y repositorio: Quarto como formato único {#sec-artefactos}
+
+### 6.1 Unidad de almacenamiento {#sec-unidad}
+
+Todo diseño se guarda como archivos `.qmd`. Recomendación estructural:
+
+* Un archivo por pantalla: `screens/<pantalla>.qmd`
+* Un archivo de definiciones: `includes/defs.qmd`
+* Un archivo de invariantes y reglas globales: `includes/rules.qmd`
+* Un archivo agregador: `index.qmd` (incluye todo)
+
+### 6.2 Renderizado unificado {#sec-render-unificado}
+
+Sea `Render : Spec -> Markdown` el proceso de Quarto que produce un único Markdown consolidado (p. ej., `unified.md`).
+
+**Objetivo del render unificado:**
+
+* maximizar legibilidad para LLM (entrada única),
+* habilitar evaluación automática,
+* preservar referencias (como enlaces o como expansiones controladas).
+
+---
+
+## 7. Flujo de trabajo operativo (humano–LLM–Git) {#sec-flujo}
+
+### 7.1 Fase 1: especificación del sistema {#sec-fase-1}
+
+Los humanos redactan o actualizan el contrato en `.qmd`, con énfasis en:
+
+* ASCII de composición,
+* definiciones multilínea referenciadas,
+* reglas observables enumeradas,
+* microcopy y vacíos.
+
+### 7.2 Fase 2: diseño asistido por LLM {#sec-fase-2}
+
+Se entrega al LLM un prompt compuesto por:
+
+1. definición del sistema (ASCII-first + crossrefs),
+2. ejemplo canónico de una pantalla,
+3. cambios/requisitos nuevos.
+
+El LLM produce `.qmd` (pantallas o definiciones). Dicho output se versiona en Git.
+
+### 7.3 Fase 3: evaluación iterativa con `unified.md` {#sec-fase-3}
+
+Se renderiza el agregador y se obtiene `unified.md`. Ese artefacto se usa para:
+
+* revisión humana,
+* chequeos automáticos (IDs, referencias),
+* evaluación por LLM (consistencia, cobertura, ambigüedad).
+
+### 7.4 Fase 4: compilación a Bootstrap/jQuery (prototipo) {#sec-fase-4}
+
+Se toma `unified.md` o subconjuntos y se solicita al LLM una traducción a:
+
+* HTML con Bootstrap vía CDN,
+* JS con jQuery vía CDN.
+
+**Restricción:** el compilado debe ser minimalista en tokens. La fuente de verdad permanece en `.qmd`.
+
+---
+
+## 8. Compilación: definición y propiedades {#sec-compilacion}
+
+### 8.1 Definición de compilación {#sec-def-compilacion}
+
+Sea `Compile : Spec -> Artifact`, donde `Artifact` incluye al menos:
+
+* `HTML` (estructura),
+* `JS` (eventos e interacción),
+* opcionalmente `CSS` mínimo.
+
+**Propiedad deseada:** `Compile` respeta el contrato semántico: los elementos y reglas presentes en ASCII y referencias deben reflejarse en el prototipo.
+
+### 8.2 Correctitud por preservación de estructura {#sec-correctitud}
+
+Se sugiere formalizar, como predicados verificables, al menos:
+
+* `HasComponent(screen, defId)` si una pantalla invoca una definición.
+* `RendersComponent(artifact, defId)` si el prototipo contiene el componente correspondiente.
+
+**Obligación:**
+Para toda pantalla `s` y definición `d`:
+`HasComponent(s,d) -> RendersComponent(Compile(Spec), d)`.
+
+### 8.3 Correctitud por preservación de reglas {#sec-correctitud-reglas}
+
+Sea `AllowedTransition(state1,state2)` definido por el contrato. El prototipo debe bloquear transiciones no permitidas.
+
+**Obligación:**
+Si `¬AllowedTransition(a,b)`, entonces el artefacto compilado no debe permitir que una interacción de UI produzca el cambio `a -> b`.
+
+---
+
+## 9. Notación ASCII canónica y disciplina de multilinea {#sec-notacion-ascii}
+
+### 9.1 Dos niveles ASCII {#sec-dos-niveles}
+
+El sistema distingue:
+
+1. **ASCII de composición (pantallas):** preferentemente de una línea por componente usando referencias.
+2. **ASCII de definición (componentes):** multilínea, escrito una vez y referenciado.
+
+### 9.2 Forma canónica de invocación {#sec-invocacion}
+
+En una pantalla, en lugar de redibujar un modal multilínea:
+
+* se escribe `@def-modal-cancelar` (invocación),
+* y se mantiene la definición ASCII completa en `includes/defs.qmd`.
+
+Esto reduce la carga bidimensional en el LLM y mantiene el documento “visual” para humanos.
+
+---
+
+## 10. Caracter fundacional del sistema {#sec-fundacional}
+
+Este sistema constituye una propuesta fundacional porque fija, como axiomas metodológicos:
+
+1. **ASCII como idioma primario de interfaz** (no como simple boceto).
+2. **Cross-references como mecanismo formal de composición** (no como conveniencia editorial).
+3. **Quarto como contenedor único** de la especificación (pantallas, componentes, reglas).
+4. **Compilación como traducción derivada** (Bootstrap/jQuery) sin desplazar al contrato.
+
+La consecuencia es un cambio de paradigma: el diseño deja de ser un artefacto visual opaco y se convierte en un objeto textual verificable, apto para revisión, automatización y prueba.
+
+---
+
+## 11. Limitaciones explícitas {#sec-limitaciones}
+
+1. ASCII no codifica estética fina; el sistema no pretende reemplazar diseño visual de alta fidelidad.
+2. La compilación por LLM puede introducir divergencias si el contrato es incompleto; por ello se priorizan invariantes y predicados verificables.
+3. DOT es auxiliar; el sistema depende de la disciplina ASCII + referencias para su valor principal.
+
+---
+
+## 12. Anexo mínimo de componentes (ASCII-first) {#sec-anexo-minimo}
+
+**Patrón recomendado en pantallas (composición):**
+
+```plaintext
+@def-sidebar
+@def-topbar
+
+Filtros: [SEARCH:Buscar...] [DD:Actividad v] [DD:Estado v]
+Contenido: {LANE:Actividad#A} -> {CARD:Tarea#1} {CARD:Tarea#2}
+Mensajes: {ALERT:warning ...} {TOAST:success ...}
+
+Reglas: ver @sec-transiciones-tarea
+```
+
+**Patrón recomendado en definiciones (multilínea única):**
+
+```plaintext
+## Modal Cancelar {#def-modal-cancelar}
++--------------------------------------------------+
+| MODAL: Cancelar tarea                             |
++--------------------------------------------------+
+| Motivo: [DD: Manual v ]                           |
+| Nota:   [IN: ________________________________ ]   |
++--------------------------------------------------+
+| [BTN!:Cancelar]   [BTN:Cerrar]                    |
++--------------------------------------------------+
+```
+
+---
+
+### Cierre {#sec-cierre}
+
+La especificación queda, por diseño, preparada para análisis formal: IDs estables, semántica explícita, referencias resolubles, y transformaciones (Render/Expand/Compile) definibles como funciones con propiedades comprobables. El núcleo del sistema se mantiene invariante: **ASCII-first**, y Quarto crossrefs como instrumento formal para superar el punto débil específico de los LLMs frente a ASCII multilínea.
