@@ -1,0 +1,76 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Sistema de Diseño ASCII-First"
+  navbar:
+    title: "ASCII-First Design System"
+    left:
+      - href: index.qmd
+        text: Inicio
+      - text: Monografía
+        menu:
+          - href: index.qmd#sec-sistema-compacto
+            text: "0. Sistema Completo (Compacto)"
+          - href: index.qmd#sec-intro
+            text: "1. Introducción"
+          - href: index.qmd#sec-principios
+            text: "2. Principios Fundacionales"
+          - href: index.qmd#sec-herramientas
+            text: "3. Herramientas (VS Code)"
+          - href: index.qmd#sec-flujo
+            text: "4. Flujo de Trabajo"
+          - href: index.qmd#sec-modelo-formal
+            text: "5. Modelo Formal"
+          - href: index.qmd#sec-crossrefs
+            text: "6. Referencias Cruzadas"
+          - href: index.qmd#sec-notacion-ascii
+            text: "7. Notación ASCII"
+          - href: index.qmd#sec-compilacion
+            text: "8. Compilación"
+          - href: index.qmd#sec-dot
+            text: "9. Graphviz DOT"
+          - href: index.qmd#sec-artefactos
+            text: "10. Artefactos y Repositorio"
+          - href: index.qmd#sec-limitaciones
+            text: "11. Limitaciones"
+          - href: index.qmd#sec-fundacional
+            text: "12. Carácter Fundacional"
+      - text: Catálogo
+        menu:
+          - href: index.qmd#sec-catalogo-intro
+            text: "Introducción"
+          - href: index.qmd#sec-cat-flujos
+            text: "1. Flujos y Estados (CLAVE)"
+          - href: index.qmd#sec-cat-navegacion
+            text: "2. Navegación"
+          - href: index.qmd#sec-cat-controles
+            text: "3. Controles"
+          - href: index.qmd#sec-cat-contenedores
+            text: "4. Contenedores"
+          - href: index.qmd#sec-cat-datos
+            text: "5. Datos"
+          - href: index.qmd#sec-cat-mensajes
+            text: "6. Mensajes"
+          - href: index.qmd#sec-cat-patrones
+            text: "7. Patrones de Pantalla"
+    right:
+      - icon: github
+        href: https://github.com/sergioatanacio/ascii-first-ui-compiler
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    number-sections: true
+    number-depth: 4
+    code-fold: false
+    code-tools: false
+    link-external-newwindow: true
+    link-external-icon: true
+    css: custom.css
+
+lang: es

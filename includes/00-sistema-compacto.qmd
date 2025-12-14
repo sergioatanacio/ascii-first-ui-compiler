@@ -1,0 +1,440 @@
+# Sistema Completo (Versión Compacta) {#sec-sistema-compacto}
+
+**Propósito:** Lectura rápida del sistema completo. Enunciados densos sin argumentación. Para explicación detallada ver [Parte I](#sec-intro).
+
+---
+
+## Objetivo {#def-objetivo}
+
+Especificar **flujos de usuario, interactividad, estados y transiciones** mediante ASCII + referencias cruzadas, legible por humanos y LLMs, trazable en Git, compilable a HTML/JS.
+
+---
+
+## Jerarquía de Importancia {#def-jerarquia}
+
+```
+1. Flujos de usuario + Interactividad + Estados + Transiciones  🔥🔥🔥
+2. Comportamiento + Eventos + Reglas de negocio               🔥🔥
+3. Componentes semánticos                                     🔥
+4. Presentación visual                                        (menos importante)
+```
+
+**Enfoque:** Diseño de comportamiento e interacción, NO diseño visual de alta fidelidad.
+
+---
+
+## Herramientas {#def-herramientas-compacto}
+
+###### Editor {#def-editor}
+VS Code (o equivalente) con fuente monoespaciada. Modo **INSERT** para edición directa de canvas ASCII.
+
+###### Formato {#def-formato}
+Archivos `.qmd` (Quarto Markdown). Versionado en Git.
+
+###### Compilación {#def-compilacion-target}
+Bootstrap + jQuery (CDN). HTML mínimo.
+
+---
+
+## Flujo de Trabajo Dual {#def-flujo-dual}
+
+```
+Humano diseña en ASCII puro (rápido, visual, modo INSERT)
+    ↓
+LLM traduce a ASCII + Referencias Cruzadas (semántico, compilable)
+    ↓
+Humano revisa traducción (legible, editable)
+    ↓
+Commit Git → Compilar a HTML/JS (opcional, para preview)
+```
+
+**Fuente de verdad:** Archivos `.qmd`, NO el HTML compilado.
+
+---
+
+## Sistema de Referencias Cruzadas {#def-sistema-refs}
+
+###### Definición de Componente {#def-sintaxis-definicion}
+
+```markdown
+###### Nombre Componente {#def-nombre-componente}
+
+Descripción y/o ASCII del componente
+```
+
+###### Invocación (Clickeable en HTML) {#def-sintaxis-invocacion-click}
+
+```markdown
+Usar el componente [Nombre Componente](#def-nombre-componente) aquí.
+```
+
+###### Invocación (Dentro de bloque ASCII, semántico para LLM) {#def-sintaxis-invocacion-ascii}
+
+```plaintext
+Pantalla:
+  [Sidebar](#def-sidebar)
+  [Topbar](#def-topbar)
+  Contenido: [Card Tarea](#def-card-tarea)
+```
+
+**Razón:** LLMs fallan con ASCII multilínea (alineación, bordes, espaciado). Referencias cruzadas = una definición, múltiples invocaciones de una línea (robusto).
+
+---
+
+## Tipos Formales {#def-tipos}
+
+```
+ScreenId, DefId          -- Identificadores
+Block                    -- Bloque ASCII o DOT
+Ref                      -- Referencia: [Nombre](#id)
+QDoc                     -- Documento .qmd
+Spec = conjunto(QDoc)    -- Especificación completa
+```
+
+---
+
+## Invariantes {#def-invariantes}
+
+###### ASCII Obligatorio {#inv-ascii-obligatorio}
+Toda pantalla DEBE tener representación ASCII.
+
+###### Contrato vs Producto {#inv-contrato-producto}
+`.qmd` = contrato (fuente de verdad). HTML/JS = producto (derivado, NO fuente).
+
+###### Determinismo {#inv-determinismo-compacto}
+Significado NO depende de contexto implícito. Toda regla, estado, transición DEBE estar explícita.
+
+###### Definición Resoluble {#inv-def-resoluble}
+Si existe referencia `[X](#def-x)`, DEBE existir definición `###### X {#def-x}`.
+
+---
+
+## Estructura de Pantalla {#def-screen-structure}
+
+```
+Pantalla:
+  id: ScreenId
+  propósito: Text
+  estados: list Estado            -- CRÍTICO
+  transiciones: list Transición   -- CRÍTICO
+  eventos: list Evento            -- CRÍTICO
+  ascii: Block                    -- OBLIGATORIO
+  refs: list Ref
+  reglas: list Regla
+  dot: Block (opcional)
+```
+
+---
+
+## Estructura de Definición {#def-definition-structure}
+
+```
+Definición:
+  id: DefId
+  ascii: Block (típicamente multilínea)
+  contrato: Text (opcional)
+  estados: list Estado (si aplica)
+  eventos: list Evento (si aplica)
+```
+
+---
+
+## Notación ASCII Canónica {#def-notacion-canonica}
+
+###### Macros de Una Línea {#def-macros}
+
+```plaintext
+Botón:      [BTN:Guardar]  [BTN!:Eliminar]  [BTN(disabled):Enviar]
+Input:      [IN:Nombre...]
+Dropdown:   [DD:Estado v]
+Buscador:   [SEARCH:Buscar...]
+Tag:        <TAG:Corriendo>  <TAG!:Urgente>
+Card:       {CARD:Tarea#123}
+Modal:      {MODAL:Cancelar}
+Toast:      {TOAST:success Guardado}
+Alert:      {ALERT:warning Sin tareas}
+```
+
+Ver [catálogo completo](#sec-cat-controles).
+
+###### Referencias en ASCII {#def-refs-en-ascii}
+
+```plaintext
+Pantalla Principal:
+  [Sidebar](#def-sidebar)
+  [Topbar](#def-topbar)
+
+  Filtros: [SEARCH:...] [DD:Estado v]
+
+  Contenido:
+    [Lane Pendiente](#def-lane)
+      [Card Tarea 1](#def-card-tarea)
+      [Card Tarea 2](#def-card-tarea)
+
+  Acciones: [Modal Crear](#def-modal-crear)
+
+  Ver reglas: [Transiciones de Tarea](#sec-task-transitions)
+```
+
+---
+
+## Compilación {#def-proceso-compilacion}
+
+```
+Compile : Spec → Artifact
+
+donde Artifact incluye:
+  - HTML (Bootstrap estructura)
+  - JS (jQuery eventos)
+  - CSS (mínimo)
+```
+
+###### Propiedades {#def-props-compilacion}
+
+**Preservación de componentes:**
+```
+HasComponent(screen, defId) → RendersComponent(Compile(Spec), defId)
+```
+
+**Preservación de reglas:**
+```
+¬AllowedTransition(a,b) → Compile(Spec) NO permite a→b
+```
+
+Ver [sección de compilación](#sec-compilacion).
+
+---
+
+## Graphviz DOT {#def-dot-compacto}
+
+Lenguaje auxiliar para:
+- Grafos de navegación
+- Máquinas de estados
+- Flujos de usuario
+
+**Regla:** DOT complementa ASCII, NO lo reemplaza.
+
+---
+
+## Estructura de Repositorio {#def-repo-structure}
+
+```
+proyecto/
+├── index.qmd                    -- Agregador
+├── _quarto.yml                  -- Config
+├── screens/
+│   ├── pantalla-login.qmd
+│   ├── pantalla-dashboard.qmd
+│   └── ...
+├── includes/
+│   ├── defs.qmd                 -- Definiciones reutilizables
+│   ├── rules.qmd                -- Reglas globales
+│   └── flows.qmd                -- Flujos de usuario (CRÍTICO)
+└── docs/                        -- Compilado (GitHub Pages)
+```
+
+---
+
+## Renderizado Unificado {#def-render-unificado}
+
+```
+Render : Spec → unified.md
+```
+
+**Uso:** Entrada única para LLM. Máxima legibilidad. Preserva referencias.
+
+---
+
+## Ejemplo Mínimo Completo {#def-ejemplo-minimo}
+
+###### Archivo: screens/kanban.qmd {#def-ejemplo-kanban}
+
+```markdown
+## Pantalla Kanban {#sec-kanban}
+
+**Propósito:** Visualizar y transicionar tareas por estado.
+
+**Estados posibles:** Ver [Estados de Tarea](#sec-task-states)
+
+**Transiciones:** Ver [Transiciones de Tarea](#sec-task-transitions)
+
+**Eventos:** drag_drop (validado), click (abrir detalle)
+
+**Estructura ASCII:**
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+[Topbar](#def-topbar)
+
+Filtros: [SEARCH:...] [DD:Actividad v] [DD:Estado v]
+
+Kanban:
+  [Lane Pendiente](#def-lane)
+    [Card Tarea 1](#def-card-tarea)
+    [Card Tarea 2](#def-card-tarea)
+
+  [Lane En Progreso](#def-lane)
+    [Card Tarea 3](#def-card-tarea)
+
+  [Lane Terminada](#def-lane)
+    (vacío)
+
+Acciones:
+  [Modal Crear Tarea](#def-modal-crear)
+  [Modal Cancelar Tarea](#def-modal-cancelar)
+\`\`\`
+
+**Reglas:**
+- Drag & drop solo si [Transición Permitida](#sec-task-transitions)
+- Card click abre [Detalle de Tarea](#sec-task-detail)
+```
+
+###### Archivo: includes/defs.qmd {#def-ejemplo-defs}
+
+```markdown
+###### Sidebar {#def-sidebar}
+
+\`\`\`plaintext
++----------------------+
+| APP                  |
++----------------------+
+| [ Inicio ]           |
+| [ Proyectos ]   (*)  |
+| [ Ajustes ]          |
++----------------------+
+\`\`\`
+
+###### Card Tarea {#def-card-tarea}
+
+\`\`\`plaintext
++----------------------------------+
+| <TAG:■ Azul> Tarea: Operación X  |
+| Estado: <TAG:Pendiente>          |
+| Creada: 2024-01-15 10:30         |
+| [BTN:Abrir] [BTN!:Cancelar]      |
++----------------------------------+
+\`\`\`
+```
+
+###### Archivo: includes/flows.qmd {#def-ejemplo-flows}
+
+```markdown
+## Estados de Tarea {#sec-task-states}
+
+- InActivity (solo planificación)
+- Pendiente
+- En Progreso
+- Terminada
+- Cancelada
+
+## Transiciones de Tarea {#sec-task-transitions}
+
+\`\`\`plaintext
+InActivity → Pendiente        (auto: insert)
+Pendiente → En Progreso       (manual)
+En Progreso → Pendiente       (manual)
+En Progreso → Terminada       (manual/auto: TTL)
+En Progreso → Cancelada       (manual/auto: TTL)
+
+Bloqueadas:
+  Terminada → *               (inmutable)
+  Cancelada → *               (inmutable)
+  InActivity → En Progreso    (saltar Pendiente)
+\`\`\`
+
+Representación DOT: [Ver grafo](#fig-task-fsm)
+```
+
+---
+
+## Prompt para LLM (Traducción Humano→LLM) {#def-prompt-traduccion}
+
+```
+Tienes un diseño ASCII puro creado por un humano en VS Code.
+Tu tarea: traducirlo a ASCII + Referencias Cruzadas.
+
+Reglas:
+1. Componentes multilínea → definir UNA VEZ en includes/defs.qmd
+2. En pantallas → invocar por referencia: [Componente](#def-componente)
+3. Estados, transiciones, eventos → SIEMPRE explícitos
+4. Identificar flujos de usuario → documentar en includes/flows.qmd
+5. Mantener legibilidad ASCII
+
+Entrada: [pegar ASCII puro del humano]
+
+Salida esperada:
+- screens/*.qmd (pantallas con referencias)
+- includes/defs.qmd (definiciones multilínea)
+- includes/flows.qmd (estados, transiciones, flujos)
+```
+
+---
+
+## Prompt para LLM (Compilación a HTML/JS) {#def-prompt-compilacion}
+
+```
+Tienes una especificación completa en .qmd (ASCII + refs).
+
+Tu tarea: compilar a Bootstrap + jQuery (CDN).
+
+Reglas:
+1. Respetar estados y transiciones documentadas
+2. Bloquear transiciones no permitidas
+3. Renderizar todos los componentes referenciados
+4. JavaScript mínimo, eventos explícitos
+5. NO inventar comportamiento no especificado
+
+Entrada: unified.md (o conjunto de .qmd)
+
+Salida:
+- index.html (Bootstrap CDN)
+- app.js (jQuery, eventos, validaciones)
+```
+
+---
+
+## Verificación (Coq/Lógica) {#def-verificacion}
+
+**Predicados verificables:**
+
+```
+Resolve(Spec, Ref) = Some(Def) ∨ None
+∀ ref ∈ Spec. Resolve(Spec, ref) = Some(_)        -- Integridad referencial
+
+Expand(Spec) : Spec
+Expand(Expand(Spec)) = Expand(Spec)               -- Idempotencia
+
+Compile(Spec) : Artifact
+HasComponent(s, d) → RendersComponent(Compile(Spec), d)  -- Preservación
+¬AllowedTransition(a,b) → ¬Permits(Compile(Spec), a→b)   -- Seguridad
+```
+
+Ver [modelo formal completo](#sec-modelo-formal).
+
+---
+
+## Limitaciones Explícitas {#def-limitaciones-compacto}
+
+1. ASCII NO codifica estética fina (tipografía, spacing exacto)
+2. Compilación por LLM puede divergir si contrato incompleto
+3. DOT es auxiliar, no primario
+4. Sistema optimizado para **comportamiento**, NO para **visual**
+
+Ver [sección de limitaciones](#sec-limitaciones).
+
+---
+
+## Resumen Ultra-Compacto {#def-resumen-ultra}
+
+```
+QUÉ: Sistema para especificar UI/UX enfocado en flujos e interactividad
+CÓMO: ASCII + Referencias Cruzadas en .qmd
+DÓNDE: VS Code + Git
+QUIÉN: Humano (diseña rápido en ASCII) + LLM (traduce a semántico)
+SALIDA: HTML/JS compilado (Bootstrap/jQuery)
+CLAVE: Flujos > Comportamiento > Componentes > Visual
+```
+
+---
+
+**Fin de versión compacta.** Para explicación detallada continuar en [Introducción](#sec-intro).

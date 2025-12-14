@@ -1,0 +1,397 @@
+# Herramientas: VS Code como Editor Visual ASCII {#sec-herramientas}
+
+Esta sección detalla las herramientas y configuración recomendadas para diseñar con máxima velocidad y precisión.
+
+Ver [versión compacta](#def-herramientas-compacto) para resumen.
+
+---
+
+## Editor: Visual Studio Code {#def-editor-vscode}
+
+**Recomendación principal:** VS Code (o editor equivalente con soporte de fuente monoespaciada y modo INSERT).
+
+**Por qué VS Code:**
+
+| Característica | Beneficio para diseño ASCII |
+|----------------|------------------------------|
+| Fuente monoespaciada | Alineación perfecta de caracteres |
+| Modo INSERT (Edición directa) | Editar canvas ASCII como editor visual |
+| Multi-cursor | Editar múltiples líneas simultáneamente |
+| Extensiones Markdown | Preview en tiempo real |
+| Git integrado | Commit, diff, branch desde el editor |
+| Búsqueda/reemplazo con regex | Refactorizar referencias |
+| Snippets | Plantillas para componentes |
+
+---
+
+## Configuración de Fuente Monoespaciada {#def-fuente-mono}
+
+**Fuentes recomendadas:**
+
+- **Fira Code** (con ligaduras opcionales)
+- **JetBrains Mono**
+- **Cascadia Code**
+- **Consolas** (Windows default)
+- **Monaco** (macOS default)
+
+**Configuración en VS Code** (`settings.json`):
+
+```json
+{
+  "editor.fontFamily": "Fira Code, Consolas, monospace",
+  "editor.fontSize": 14,
+  "editor.lineHeight": 1.5,
+  "editor.letterSpacing": 0,
+  "editor.fontLigatures": false,
+  "editor.renderWhitespace": "boundary"
+}
+```
+
+**Por qué monoespaciada:**
+
+```plaintext
+Con fuente proporcional (Arial, Helvetica):
++-------------------+
+|  Desalineado      |  ← Anchos variables
++------------------+   ← Bordes no coinciden
+
+Con fuente monoespaciada (Fira Code):
++-------------------+
+|  Perfectamente    |  ← Cada char = mismo ancho
++-------------------+  ← Bordes alineados
+```
+
+---
+
+## Modo INSERT: El Secreto de la Velocidad {#def-modo-insert}
+
+**Concepto clave:** En VS Code (y la mayoría de editores), el modo INSERT permite **sobrescribir** caracteres existentes en lugar de insertarlos.
+
+**Activación:**
+
+- Windows/Linux: Tecla `Insert` (o `Ins`)
+- macOS: `fn + Enter` (varía según teclado)
+- Toggle: Presionar nuevamente para volver a modo insert normal
+
+**Ventaja para diseño ASCII:**
+
+```plaintext
+# Sin modo INSERT (inserción normal):
+Quiero cambiar "A" por "B":
+
++---A---+
+      ↑ cursor aquí
+[Delete] → +------+  ← Se rompe el ancho
+[Type B] → +---B--+  ← Desalineado
+
+# Con modo INSERT (sobrescritura):
++---A---+
+      ↑ cursor aquí
+[Type B] → +---B---+  ← Perfecto, mismo ancho
+```
+
+**Flujo de trabajo:**
+
+1. Dibujar caja vacía (plantilla):
+   ```plaintext
+   +------------------+
+   |                  |
+   |                  |
+   +------------------+
+   ```
+
+2. Activar modo INSERT
+
+3. Posicionar cursor sobre espacios
+
+4. Escribir contenido directamente:
+   ```plaintext
+   +------------------+
+   | Modal: Cancelar  |
+   | Motivo: [DD]     |
+   +------------------+
+   ```
+
+**Esto convierte VS Code en un editor visual comparable a Figma, pero con texto.**
+
+---
+
+## Extensiones de VS Code Recomendadas {#def-vscode-extensions}
+
+###### Quarto {#def-ext-quarto}
+
+- **Nombre:** `quarto.quarto`
+- **Función:** Syntax highlighting para `.qmd`, preview, render
+
+###### Markdown All in One {#def-ext-markdown}
+
+- **Nombre:** `yzhang.markdown-all-in-one`
+- **Función:** Shortcuts, TOC auto-generado, listas, tablas
+
+###### Git Graph {#def-ext-git-graph}
+
+- **Nombre:** `mhutchie.git-graph`
+- **Función:** Visualizar historial de commits y branches
+
+###### Rainbow CSV {#def-ext-csv}
+
+- **Nombre:** `mechatroner.rainbow-csv`
+- **Función:** Si se usan tablas ASCII con separadores
+
+###### Draw.io Integration (opcional) {#def-ext-drawio}
+
+- **Nombre:** `hediet.vscode-drawio`
+- **Función:** Editar diagramas DOT directamente (ver [sección de Graphviz](#sec-dot))
+
+---
+
+## Snippets: Plantillas de Componentes {#def-snippets}
+
+**Crear archivo:** `.vscode/ascii-ui.code-snippets`
+
+```json
+{
+  "Modal Box": {
+    "prefix": "modal",
+    "body": [
+      "+--------------------------------------------------+",
+      "| MODAL: ${1:Título}                                |",
+      "+--------------------------------------------------+",
+      "| ${2:Contenido}                                    |",
+      "+--------------------------------------------------+",
+      "| [BTN:${3:Acción}]   [BTN:Cerrar]                  |",
+      "+--------------------------------------------------+"
+    ],
+    "description": "Plantilla de modal ASCII"
+  },
+
+  "Card Component": {
+    "prefix": "card",
+    "body": [
+      "+----------------------------------+",
+      "| <TAG:${1:Estado}> ${2:Título}     |",
+      "| ${3:Contenido}                   |",
+      "| [BTN:${4:Acción}]                |",
+      "+----------------------------------+"
+    ],
+    "description": "Plantilla de card ASCII"
+  },
+
+  "Definición con ID": {
+    "prefix": "def",
+    "body": [
+      "###### ${1:Nombre Componente} {#def-${2:id-componente}}",
+      "",
+      "```plaintext",
+      "${3:ASCII del componente}",
+      "```",
+      "",
+      "**Estados:** ${4:Lista de estados}",
+      "**Eventos:** ${5:Lista de eventos}",
+      ""
+    ],
+    "description": "Definición de componente reutilizable"
+  }
+}
+```
+
+**Uso:**
+
+1. Escribir `modal` + `Tab` → Se expande la plantilla
+2. Rellenar placeholders con `Tab` entre campos
+3. Resultado inmediato con estructura correcta
+
+---
+
+## Workflow: Diseñar a Alta Velocidad {#def-workflow-velocidad}
+
+**Comparación con Figma:**
+
+| Acción | Figma | VS Code + INSERT |
+|--------|-------|------------------|
+| Crear caja | Arrastrar rectángulo con mouse | Escribir `+---+` y copiar líneas |
+| Agregar texto | Click, escribir | Posicionar cursor, escribir (INSERT) |
+| Duplicar componente | Cmd+D, arrastrar | Copiar líneas (Cmd+C, Cmd+V) |
+| Alinear elementos | Herramientas de alineación | Fuente monoespaciada alinea automáticamente |
+| Cambiar texto | Doble click, editar | Posicionar, escribir (INSERT) |
+| Versionado | Figma auto-save (opaco) | Git commit (explícito, diffeable) |
+
+**Ventaja del sistema:**
+
+- **Velocidad:** Solo teclado, sin cambiar a mouse
+- **Precisión:** Modo INSERT = edición sin romper alineación
+- **Semántica:** Agregar reglas, estados, eventos directamente (Figma NO puede)
+- **Trazabilidad:** Git diff muestra QUÉ cambió exactamente
+
+---
+
+## Multi-Cursor: Edición Masiva {#def-multi-cursor}
+
+**Caso de uso:** Ajustar ancho de múltiples líneas simultáneamente
+
+**Ejemplo:**
+
+```plaintext
+# Original (ancho 30):
++------------------------------+
+| Modal                        |
+| Contenido                    |
++------------------------------+
+
+# Quiero ancho 40, agregar 10 caracteres a cada línea
+```
+
+**Técnica:**
+
+1. Seleccionar las tres líneas
+2. `Cmd+Shift+L` (o `Alt+Shift+I`) → Multi-cursor al final de cada línea
+3. Escribir `-` 10 veces (se agrega a todas las líneas)
+4. Resultado:
+
+```plaintext
++----------------------------------------+
+| Modal                                  |
+| Contenido                              |
++----------------------------------------+
+```
+
+**Otros usos:**
+
+- Cambiar carácter de borde de `+` a `#` en todas las líneas
+- Agregar padding a todas las líneas
+- Reemplazar `[BTN:X]` por `[BUTTON:X]` en múltiples lugares
+
+---
+
+## Integración con Git {#def-git-vscode}
+
+**Git en VS Code:**
+
+```
+Source Control panel (Ctrl+Shift+G):
+  ├── Changes (archivos modificados)
+  ├── Staged Changes
+  └── Commit message
+
+Timeline panel:
+  └── Historial de commits del archivo actual
+```
+
+**Workflow típico:**
+
+1. Diseñar/editar en `.qmd`
+2. `Ctrl+S` (guardar)
+3. `Ctrl+Shift+G` (abrir Source Control)
+4. Ver diff visual (antes/después)
+5. Stage changes (click en `+`)
+6. Escribir commit message
+7. `Ctrl+Enter` (commit)
+
+**Ver diff de ASCII:**
+
+```diff
++++ b/screens/kanban.qmd
+@@ -10,6 +10,12 @@
+   [Topbar](#def-topbar)
+
++  Filtros:
++    [SEARCH:Buscar tarea...]
++    [DD:Actividad v]
++    [DD:Estado v]
++
+   Contenido:
+     [Lane Pendiente](#def-lane)
+```
+
+---
+
+## Comparación: Este Sistema vs Figma {#def-comparacion-figma}
+
+| Aspecto | Figma | Este Sistema (VS Code + ASCII) |
+|---------|-------|-------------------------------|
+| **Visual** | ✅ Alta fidelidad | ⚠️ Baja fidelidad (ASCII) |
+| **Velocidad diseño** | ✅ Muy rápido (drag & drop) | ✅ Muy rápido (modo INSERT, solo teclado) |
+| **Especificar comportamiento** | ❌ Prototipos frágiles | ✅ Estados, transiciones, reglas explícitas |
+| **Versionado** | ⚠️ Opaco, no diffeable | ✅ Git línea por línea |
+| **Colaboración** | ✅ En tiempo real | ✅ Git flow (PR, code review) |
+| **Semántica** | ❌ No hay | ✅ Markdown + referencias cruzadas |
+| **LLM-friendly** | ❌ Binario, no procesable | ✅ Texto plano, procesable |
+| **Costo** | 💰 $12-15/mes | 💰 Gratis (VS Code + Git) |
+
+**Conclusión:** Figma es superior para diseño visual. Este sistema es superior para **diseño de comportamiento e interactividad**.
+
+**Uso complementario:**
+
+1. Especificar flujos, estados, transiciones en `.qmd`
+2. Compilar a HTML/Bootstrap
+3. (Opcional) Refinar visual en Figma usando HTML como referencia
+4. Mantener `.qmd` como fuente de verdad de comportamiento
+
+---
+
+## Ejemplo Práctico: Diseñar un Modal en 2 Minutos {#def-ejemplo-modal-velocidad}
+
+**Paso 1:** Crear archivo `includes/defs.qmd`
+
+**Paso 2:** Escribir snippet `def` + Tab:
+
+```markdown
+###### Modal Cancelar Tarea {#def-modal-cancelar}
+
+```plaintext
+█
+```
+
+**Estados:**
+**Eventos:**
+```
+
+**Paso 3:** Activar modo INSERT, escribir estructura:
+
+```plaintext
++--------------------------------------------------+
+|                                                  |
+|                                                  |
+|                                                  |
+|                                                  |
++--------------------------------------------------+
+```
+
+**Paso 4:** Posicionar cursor, escribir contenido (modo INSERT sobrescribe espacios):
+
+```plaintext
++--------------------------------------------------+
+| MODAL: Cancelar Tarea                             |
++--------------------------------------------------+
+| Motivo: [DD: Manual v]                            |
+| Nota:   [IN: ________________________________]    |
++--------------------------------------------------+
+| [BTN!:Cancelar]   [BTN:Cerrar]                    |
++--------------------------------------------------+
+```
+
+**Paso 5:** Completar metadatos:
+
+```markdown
+**Estados:** open, closed
+**Eventos:** submit (validar motivo), cancel, escape (cerrar)
+**Transiciones:**
+  - open → closed (submit con motivo válido)
+  - open → open (submit con motivo inválido, mostrar error)
+  - open → closed (cancel/escape)
+```
+
+**Tiempo total:** ~2 minutos (con práctica).
+
+**Uso en pantalla:**
+
+```markdown
+## Pantalla Kanban {#sec-kanban}
+
+Acciones:
+  [Modal Cancelar Tarea](#def-modal-cancelar)
+```
+
+---
+
+**Siguiente:** [Flujo de Trabajo](#sec-flujo) - Humano diseña en ASCII puro → LLM traduce a ASCII+refs → Humano revisa.

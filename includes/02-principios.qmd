@@ -1,0 +1,337 @@
+# Principios Fundacionales {#sec-principios}
+
+Esta sección establece los **axiomas metodológicos** del sistema. Estos principios son invariantes que todo artefacto debe respetar.
+
+Ver [versión compacta](#def-invariantes) para enunciados sin argumentación.
+
+---
+
+## Principio 1: Primacía del Comportamiento sobre lo Visual {#inv-comportamiento-primero}
+
+**Enunciado:**
+
+El diseño de **flujos de usuario, estados, transiciones e interactividad** es más importante que el diseño de **presentación visual**.
+
+**Jerarquía de importancia:**
+
+```
+🔥🔥🔥  Flujos de usuario + Interactividad + Estados + Transiciones
+🔥🔥    Comportamiento + Eventos + Reglas de negocio
+🔥      Componentes semánticos
+        Presentación visual (delegable)
+```
+
+**Argumento:**
+
+1. **Los prototipos visuales (Figma, etc.) son frágiles:** Cambiar un flujo requiere rehacer múltiples pantallas
+2. **La semántica no es visual:** Las reglas de negocio, validaciones y transiciones no se expresan bien visualmente
+3. **El comportamiento es el contrato:** Lo que el sistema HACE es más crítico que cómo se VE
+4. **La estética es delegable:** Bootstrap/Tailwind proveen defaults razonables. El comportamiento NO tiene defaults.
+
+**Consecuencia metodológica:**
+
+Este sistema prioriza especificar **qué pasa cuando el usuario hace X** antes que **cómo se ve X**.
+
+Ver [Flujos y Estados](#sec-cat-flujos) para ejemplos.
+
+---
+
+## Principio 2: ASCII como Representación Primaria {#inv-ascii-first-detallado}
+
+**Enunciado:**
+
+Toda pantalla/componente tiene una representación ASCII suficiente para comunicar jerarquía, componentes presentes y flujo de interacción.
+
+**Por qué ASCII:**
+
+| Propiedad | Beneficio |
+|-----------|-----------|
+| Texto plano | Universal, sin dependencias de software propietario |
+| Editable directamente | VS Code + fuente monoespaciada + modo INSERT = editor visual (ver [herramientas](#sec-herramientas)) |
+| Diffeable | Git puede mostrar cambios línea por línea |
+| Legible sin renderizado | No requiere compilación para entender |
+| Bajo costo de tokens | LLMs procesan ASCII eficientemente |
+| Trazable | Historial completo en Git |
+
+**Restricción práctica: Fragilidad multilínea** (ver [problema detallado](#sec-problema-multilinea))
+
+Los LLMs fallan con elementos ASCII multilínea (alineación, bordes, espaciado).
+
+**Solución formal: Referencias Cruzadas** (ver [sección dedicada](#sec-crossrefs))
+
+- Componentes multilínea se definen **una vez**
+- Se invocan por **referencia** (una línea, robusto)
+
+**Ejemplo aplicado:**
+
+En lugar de repetir un modal en cada pantalla:
+
+```markdown
+## Pantalla Dashboard {#sec-dashboard}
+
+Acciones:
+  [Modal Crear Proyecto](#def-modal-crear-proyecto)
+  [Modal Editar Perfil](#def-modal-editar-perfil)
+
+Ver modal completo en [definición](#def-modal-crear-proyecto).
+```
+
+Definido una vez en `includes/defs.qmd`:
+
+```markdown
+###### Modal Crear Proyecto {#def-modal-crear-proyecto}
+
+\`\`\`plaintext
++------------------------------------------+
+| CREAR NUEVO PROYECTO                     |
++------------------------------------------+
+| Nombre*:    [Input: _________________]   |
+| Categoría*: [DD: Personal v]             |
+| Fecha:      [Input: YYYY-MM-DD]          |
++------------------------------------------+
+| [BTN:Crear] [BTN:Cancelar]               |
++------------------------------------------+
+\`\`\`
+
+**Estados:** Ver [Estados de Modal](#sec-modal-states)
+**Eventos:** submit, cancel, escape
+```
+
+---
+
+## Principio 3: Separación Contrato vs Producto {#inv-contrato-producto-detallado}
+
+**Enunciado:**
+
+**Contrato:** Especificación en `.qmd` (ASCII + reglas + referencias). **Fuente de verdad**.
+
+**Producto:** HTML/JS compilado (Bootstrap/jQuery). **Derivado, NO fuente de verdad**.
+
+**Argumento:**
+
+1. **HTML es imperativo, no declarativo:** No expresa semántica de alto nivel
+2. **HTML cambia frecuentemente:** Frameworks, librerías, estilos evolucionan
+3. **El contrato es estable:** Las reglas de negocio y flujos cambian menos que la tecnología de renderizado
+4. **Reversión es imposible:** No se puede recuperar completamente el contrato desde HTML
+
+**Implicaciones prácticas:**
+
+| Acción | Correcto | Incorrecto |
+|--------|----------|------------|
+| Editar diseño | Editar `.qmd`, luego recompilar | Editar HTML directamente |
+| Versionar en Git | Commit de `.qmd` | Commit de HTML compilado |
+| Revisión de código | Diff de `.qmd` | Diff de HTML (ilegible) |
+| Fuente de verdad | `.qmd` files | HTML en `docs/` |
+
+**Workflow correcto:**
+
+```
+.qmd (EDITAR AQUÍ)
+  ↓ [quarto render]
+unified.md (para LLM)
+  ↓ [LLM compile]
+HTML/JS (solo para preview)
+```
+
+Ver [flujo de trabajo](#sec-flujo) y [compilación](#sec-compilacion).
+
+---
+
+## Principio 4: Determinismo de Lectura {#inv-determinismo-detallado}
+
+**Enunciado:**
+
+El significado de la especificación NO depende de contexto implícito. Toda regla, estado, transición debe estar enumerada explícitamente.
+
+**Motivación:**
+
+- Los humanos tienden a asumir conocimiento implícito ("obviamente X")
+- Los LLMs NO asumen nada (o asumen incorrectamente)
+- La verificación formal requiere especificación completa
+
+**Requisitos derivados:**
+
+| Elemento | Debe estar explícito | Ejemplo |
+|----------|---------------------|---------|
+| Estados | Lista completa | [Estados de Tarea](#sec-task-states) |
+| Transiciones | Todas las permitidas + bloqueadas | [Transiciones de Tarea](#sec-task-transitions) |
+| Eventos | Qué dispara qué | click → abrir detalle, drag → validar transición |
+| Reglas | Validaciones y restricciones | "Solo admin puede eliminar proyecto" |
+| Referencias | Resolución única | Toda `[X](#def-x)` apunta a definición existente |
+
+**Ejemplo de violación:**
+
+```markdown
+❌ Incorrecto (implícito):
+
+## Pantalla Kanban
+
+Muestra tareas por estado. Permite drag & drop.
+```
+
+**Problema:** ¿Qué estados? ¿Qué transiciones están permitidas?
+
+```markdown
+✅ Correcto (explícito):
+
+## Pantalla Kanban {#sec-kanban}
+
+**Estados de tarea:** [Ver definición](#sec-task-states)
+
+**Transiciones permitidas:** [Ver definición](#sec-task-transitions)
+
+**Eventos:**
+- drag_start: Al iniciar drag de [Card Tarea](#def-card-tarea)
+- drag_over: Validar si transición es permitida (ver [reglas](#sec-task-transitions))
+- drop: Aplicar transición si es válida, sino mostrar [Alert Error](#def-alert-error)
+- click: Abrir [Detalle de Tarea](#sec-task-detail)
+
+**Componentes:**
+- [Sidebar](#def-sidebar)
+- [Topbar](#def-topbar)
+- [Lane por cada estado](#def-lane)
+- [Card Tarea](#def-card-tarea) (múltiples instancias)
+```
+
+Ver [modelo formal](#sec-modelo-formal) para formalización de estos requisitos.
+
+---
+
+## Principio 5: Modularidad por Composición {#inv-modularidad-detallada}
+
+**Enunciado:**
+
+Los componentes se componen mediante **referencias**, no mediante **duplicación** o **herencia**.
+
+**Patrón canónico:**
+
+```
+Pantalla = Referencias a Componentes + Reglas Específicas + Estados + Transiciones
+```
+
+**Niveles de composición:**
+
+```
+1. Atómicos:     [BTN:Guardar] [IN:Nombre] [DD:Estado v]
+                 Ver [Controles](#sec-cat-controles)
+
+2. Moleculares:  [Sidebar](#def-sidebar)
+                 [Topbar](#def-topbar)
+                 [Card Tarea](#def-card-tarea)
+                 Ver [Navegación](#sec-cat-navegacion)
+
+3. Organismos:   [Modal Crear](#def-modal-crear)
+                 [Form Editar Proyecto](#def-form-proyecto)
+                 Ver [Contenedores](#sec-cat-contenedores)
+
+4. Pantallas:    [Pantalla Kanban](#sec-kanban)
+                 = Componentes + Flujos + Reglas
+                 Ver [Patrones](#sec-cat-patrones)
+```
+
+**Beneficios:**
+
+1. **DRY (Don't Repeat Yourself):** Componente definido una vez
+2. **Mantenimiento centralizado:** Cambiar componente actualiza todas las pantallas
+3. **Consistencia garantizada:** Imposible tener versiones divergentes
+4. **Detección de uso:** `grep "\[Sidebar\](#def-sidebar)"` encuentra todos los usos
+
+**Ejemplo estratificado:**
+
+```markdown
+###### Botón Primario {#def-btn-primary}
+[ Acción ]
+
+###### Topbar {#def-topbar}
+[SEARCH:...] [DD:Proyecto v] [Botón Primario](#def-btn-primary)
+
+###### Pantalla Dashboard {#sec-dashboard}
+[Topbar](#def-topbar)
+[Sidebar](#def-sidebar)
+Contenido: [Card Proyecto](#def-card-proyecto)
+```
+
+Ver [referencias cruzadas](#sec-crossrefs) para mecanismo técnico.
+
+---
+
+## Principio 6: Trazabilidad y Evolución en Git {#inv-trazabilidad-detallada}
+
+**Enunciado:**
+
+Todo cambio en el diseño debe ser versionable, atribuible y reversible en Git.
+
+**Requisitos técnicos:**
+
+| Requisito | Implementación | Beneficio |
+|-----------|----------------|-----------|
+| Texto plano | `.qmd` files (Markdown) | Git diff línea por línea |
+| Archivos pequeños | Un archivo por pantalla | Cambios localizados, menos conflictos |
+| IDs semánticos | `#def-sidebar`, no `#comp-17` | Refactorización con búsqueda textual |
+| Sin binarios | ASCII, no imágenes | Sin problemas de merge |
+
+**Workflow típico:**
+
+```bash
+# 1. Crear rama
+git checkout -b feature/nuevo-flujo-pago
+
+# 2. Editar .qmd (humano en VS Code)
+code screens/checkout.qmd
+
+# 3. Commit
+git add screens/checkout.qmd includes/defs.qmd
+git commit -m "Add checkout flow with payment states"
+
+# 4. Push y PR
+git push origin feature/nuevo-flujo-pago
+
+# 5. Revisión (diff legible)
+# Reviewers ven cambios línea por línea en GitHub
+
+# 6. Merge
+git merge feature/nuevo-flujo-pago
+```
+
+**Diff ejemplo:**
+
+```diff
+## Pantalla Checkout {#sec-checkout}
+
++**Estados posibles:**
++- cart_review
++- payment_method
++- payment_processing
++- payment_success
++- payment_error
++
++**Transiciones:** Ver [Flujo de Pago](#sec-payment-flow)
+
+Componentes:
+  [Topbar](#def-topbar)
+- [Cart Summary](#def-cart-summary)
++ [Cart Summary](#def-cart-summary)
++ [Payment Form](#def-payment-form)
++ [Modal Payment Error](#def-modal-payment-error)
+```
+
+Ver [artefactos y repositorio](#sec-artefactos) para estructura completa.
+
+---
+
+## Síntesis: Los Seis Pilares {#sec-seis-pilares}
+
+| Pilar | Invariante | Sección |
+|-------|-----------|---------|
+| 1. Comportamiento > Visual | Flujos, estados, transiciones primero | [Flujos](#sec-cat-flujos) |
+| 2. ASCII primario | Texto plano como fuente de verdad | [Herramientas](#sec-herramientas) |
+| 3. Contrato vs Producto | `.qmd` es contrato, HTML es producto | [Compilación](#sec-compilacion) |
+| 4. Determinismo | Semántica explícita, sin inferencia | [Modelo Formal](#sec-modelo-formal) |
+| 5. Modularidad | Composición por referencias | [Referencias](#sec-crossrefs) |
+| 6. Trazabilidad | Git como sistema de versiones | [Artefactos](#sec-artefactos) |
+
+**Estos principios se formalizan como predicados verificables en** [Modelo Formal](#sec-modelo-formal).
+
+---
+
+**Siguiente:** [Herramientas](#sec-herramientas) - VS Code + fuente monoespaciada + modo INSERT como editor visual ASCII.

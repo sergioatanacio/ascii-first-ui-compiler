@@ -1,0 +1,82 @@
+---
+title: "Monografía Fundacional: Sistema de Diseño ASCII-First"
+subtitle: "Referencias Cruzadas para Co-diseño Humano–LLM y Compilación a Bootstrap/jQuery"
+author: "Sistema ASCII-First"
+date: today
+date-format: "D MMMM, YYYY"
+---
+
+# Prefacio {.unnumbered}
+
+Esta monografía define un sistema de diseño UI/UX cuyo objetivo principal es **especificar flujos de usuario, interactividad, estados y transiciones** de forma semánticamente legible por humanos y modelos de lenguaje (LLMs), manteniendo bajo costo de tokens, alta trazabilidad en Git, y compilación determinista a prototipos ejecutables.
+
+## Jerarquía de Importancia del Sistema {.unnumbered}
+
+```
+🔥🔥🔥 1. Flujos de usuario + Interactividad + Estados + Transiciones
+🔥🔥   2. Comportamiento + Eventos + Reglas de negocio
+🔥     3. Componentes semánticos
+       4. Presentación visual (menos importante)
+```
+
+**Lo que NO hace este sistema:** Diseño visual de alta fidelidad (Figma hace eso). **Lo que SÍ hace:** Especificar comportamiento, flujos e interactividad con precisión semántica (Figma NO hace esto bien).
+
+## Organización del Documento {.unnumbered}
+
+**Parte 0:** [Sistema Compacto](#sec-sistema-compacto) - Versión densa sin argumentación (lectura rápida)
+
+**Parte I:** Monografía Fundacional - Explicación detallada con argumentación
+
+**Parte II:** [Catálogo de Componentes](#sec-catalogo-intro) - Empieza con [Flujos y Estados](#sec-cat-flujos) (lo más importante)
+
+---
+
+{{< include includes/00-sistema-compacto.qmd >}}
+
+---
+
+# Parte I: Monografía Fundacional (Argumentada) {.unnumbered}
+
+{{< include includes/01-introduccion.qmd >}}
+
+{{< include includes/02-principios.qmd >}}
+
+{{< include includes/03-herramientas.qmd >}}
+
+{{< include includes/04-flujo-trabajo.qmd >}}
+
+{{< include includes/05-modelo-formal.qmd >}}
+
+{{< include includes/06-referencias-cruzadas.qmd >}}
+
+{{< include includes/07-notacion-ascii.qmd >}}
+
+{{< include includes/08-compilacion.qmd >}}
+
+{{< include includes/09-graphviz.qmd >}}
+
+{{< include includes/10-artefactos.qmd >}}
+
+{{< include includes/11-limitaciones.qmd >}}
+
+{{< include includes/12-caracter-fundacional.qmd >}}
+
+---
+
+# Parte II: Catálogo de Componentes {.unnumbered}
+
+{{< include includes/catalogo/00-intro.qmd >}}
+
+{{< include includes/catalogo/01-flujos-estados.qmd >}}
+
+{{< include includes/catalogo/02-navegacion.qmd >}}
+
+{{< include includes/catalogo/03-controles.qmd >}}
+
+{{< include includes/catalogo/04-contenedores.qmd >}}
+
+{{< include includes/catalogo/05-datos.qmd >}}
+
+{{< include includes/catalogo/06-mensajes.qmd >}}
+
+{{< include includes/catalogo/07-patrones-pantalla.qmd >}}

@@ -1,0 +1,246 @@
+# Introducción {#sec-intro}
+
+## Contexto y Motivación {#sec-contexto}
+
+El diseño de interfaces de usuario tradicional se enfoca en la **presentación visual**: colores, tipografías, espaciado, layouts. Herramientas como Figma, Sketch y Adobe XD exce en este aspecto.
+
+**Sin embargo, el diseño UI/UX más crítico no es visual:**
+
+- **Flujos de usuario:** ¿Cómo navega el usuario por el sistema?
+- **Estados:** ¿Qué estados puede tener cada componente/pantalla?
+- **Transiciones:** ¿Qué cambios de estado son válidos?
+- **Interactividad:** ¿Qué eventos disparan qué comportamientos?
+- **Reglas de negocio:** ¿Qué acciones están permitidas en cada contexto?
+
+**Problema:** Las herramientas visuales (Figma, etc.) son **inadecuadas para especificar semántica y comportamiento**.
+
+**Solución propuesta:** Un sistema basado en texto (ASCII + referencias cruzadas) que:
+
+1. Especifica **comportamiento e interactividad** con precisión semántica
+2. Es **legible por humanos** (diseñadores UI/UX)
+3. Es **interpretable por LLMs** (automatización)
+4. Es **trazable en Git** (versionado, diffs, revisión)
+5. Es **compilable a prototipos** ejecutables (HTML/JS)
+
+Ver [versión compacta del sistema](#sec-sistema-compacto) para resumen ejecutivo.
+
+---
+
+## Propósito del Sistema {#sec-proposito-sistema}
+
+Este sistema de diseño cumple simultáneamente:
+
+###### Primacía ASCII {#inv-ascii-first}
+
+La interfaz se describe mediante composición visual ASCII y narrativa de reglas. ASCII es la **representación primaria**, NO un boceto preliminar.
+
+**Por qué ASCII:**
+
+- Texto plano universal
+- Editable en cualquier editor (optimizado para VS Code + fuente monoespaciada, ver [sección de herramientas](#sec-herramientas))
+- Difeable en Git línea por línea
+- Legible sin renderizado
+- Bajo costo de tokens para LLMs
+
+###### Interoperabilidad Humano–LLM {#def-interop-human-llm}
+
+El mismo artefacto debe ser:
+
+- **Editable por humanos:** Diseñadores UI/UX trabajan directamente en ASCII (modo INSERT en VS Code como si fuera un editor visual)
+- **Interpretable por LLMs:** El LLM puede leer, analizar, compilar y editar la especificación
+
+Ver [flujo de trabajo dual](#sec-flujo) para detalles.
+
+###### Evolución Controlada {#def-evolucion-git}
+
+- Todo vive en **Git** como texto plano (`.qmd`)
+- Cambios son **diffeables** y **reversibles**
+- Historial completo de evolución del diseño
+- Colaboración mediante pull requests
+
+Ver [estructura de artefactos](#sec-artefactos).
+
+###### Compilación Determinista {#def-compilacion-determinista}
+
+- La especificación puede traducirse a **UI ejecutable** (Bootstrap/jQuery)
+- El HTML/JS compilado es **producto derivado**, NO fuente de verdad (ver [Contrato vs Producto](#inv-contrato-producto))
+- La compilación preserva propiedades semánticas (ver [sección de compilación](#sec-compilacion))
+
+---
+
+## Alcance: Qué Especifica el Sistema {#sec-alcance-sistema}
+
+**El sistema especifica:**
+
+| Categoría | Elementos | Importancia |
+|-----------|-----------|-------------|
+| **Flujos de usuario** | Navegación, secuencias, decisiones | 🔥🔥🔥 |
+| **Estados** | Estados posibles de cada entidad | 🔥🔥🔥 |
+| **Transiciones** | Cambios de estado permitidos/bloqueados | 🔥🔥🔥 |
+| **Eventos** | Click, drag, submit, etc. | 🔥🔥 |
+| **Reglas de negocio** | Validaciones, restricciones | 🔥🔥 |
+| **Comportamiento observable** | Qué pasa cuando el usuario hace X | 🔥🔥 |
+| **Componentes semánticos** | Qué elementos existen y dónde | 🔥 |
+| **Microcopy** | Textos, mensajes de error, placeholders | 🔥 |
+| **Composición visual** | Jerarquía, agrupación (ASCII) | 🔥 |
+
+**El sistema NO especifica como primario:**
+
+- Diseño visual de alta fidelidad
+- Tokens de diseño (spacing exacto, colores hex, tipografías)
+- Animaciones complejas
+- Responsive breakpoints específicos
+
+**Estos aspectos se delegan a** la capa de compilación (Bootstrap defaults) o a refinamiento posterior.
+
+Ver [limitaciones explícitas](#sec-limitaciones).
+
+---
+
+## El Problema de ASCII Multilínea en LLMs {#sec-problema-multilinea}
+
+**Observación empírica:** Los LLMs (GPT-4, Claude, etc.) presentan dificultades sistemáticas con elementos ASCII multilínea:
+
+**Fallos típicos:**
+
+1. **Alineaciones inexactas:** Errores en conteo de espacios
+2. **Bordes inconsistentes:** Caracteres de borde (`+`, `-`, `|`) mal colocados
+3. **Anchos variables:** Componentes con anchos diferentes en cada reproducción
+4. **Degradación por copia:** Cada vez que el LLM reproduce un componente multilínea, introduce variaciones
+
+**Ejemplo de fragilidad:**
+
+```plaintext
+# El humano diseña:
++---------------------------+
+| Modal: Cancelar Tarea     |
++---------------------------+
+| Motivo: [Dropdown]        |
+| Nota:   [Input texto]     |
++---------------------------+
+| [Cancelar]   [Cerrar]     |
++---------------------------+
+
+# El LLM reproduce (con errores):
++-------------------------+
+| Modal: Cancelar Tarea    |
++-------------------------+
+| Motivo: [Dropdown]       |
+| Nota:  [Input texto]     |  ← Alineación incorrecta
++-------------------------+
+| [Cancelar] [Cerrar]      |  ← Espaciado diferente
++--------------------------+  ← Ancho inconsistente
+```
+
+**Solución: Referencias Cruzadas** (ver [sección dedicada](#sec-crossrefs))
+
+El componente multilínea se define **una sola vez**:
+
+```markdown
+###### Modal Cancelar Tarea {#def-modal-cancelar}
+
+\`\`\`plaintext
++---------------------------+
+| Modal: Cancelar Tarea     |
++---------------------------+
+| Motivo: [Dropdown]        |
+| Nota:   [Input texto]     |
++---------------------------+
+| [Cancelar]   [Cerrar]     |
++---------------------------+
+\`\`\`
+```
+
+Y se invoca por **referencia** (una línea, robusto para LLM):
+
+```plaintext
+Acciones disponibles:
+  [Modal Cancelar Tarea](#def-modal-cancelar)
+  [Modal Crear Tarea](#def-modal-crear)
+```
+
+**Beneficios:**
+
+- LLM solo maneja invocaciones de una línea ✅
+- Componente definido una vez = consistencia garantizada ✅
+- Humano puede editar la definición multilínea en VS Code (modo INSERT) ✅
+- Referencias son clickeables en HTML renderizado ✅
+
+---
+
+## Audiencia y Prerrequisitos {#sec-audiencia}
+
+**Audiencia primaria:**
+
+- Diseñadores UI/UX que buscan especificar comportamiento, no solo visual
+- Desarrolladores que trabajan con LLMs para generación de interfaces
+- Equipos que requieren trazabilidad y versionado de diseño en Git
+- Investigadores en HCI y formalización de diseño
+
+**Prerrequisitos:**
+
+- Familiaridad básica con Markdown
+- Manejo de VS Code (o editor similar)
+- Conocimiento de Git (opcional pero recomendado)
+- Comprensión de máquinas de estados (opcional, para [sección de flujos](#sec-cat-flujos))
+
+**NO se requiere:**
+
+- Experiencia en programación (el sistema es declarativo)
+- Conocimiento de Quarto específico (solo Markdown estándar + referencias)
+
+---
+
+## Organización de la Monografía {#sec-organizacion-mono}
+
+**Parte 0:** [Sistema Compacto](#sec-sistema-compacto) - Versión densa, sin argumentación (lectura rápida 10-15 min)
+
+**Parte I: Monografía Fundacional** (lectura completa ~2-3 horas)
+
+1. **Introducción** (esta sección): Contexto y propósito
+2. [Principios Fundacionales](#sec-principios): Axiomas del sistema
+3. [Herramientas](#sec-herramientas): VS Code + fuente monoespaciada + modo INSERT
+4. [Flujo de Trabajo](#sec-flujo): Humano → LLM → Humano
+5. [Modelo Formal](#sec-modelo-formal): Tipos y predicados verificables
+6. [Referencias Cruzadas](#sec-crossrefs): Mecanismo técnico
+7. [Notación ASCII](#sec-notacion-ascii): Convenciones canónicas
+8. [Compilación](#sec-compilacion): Traducción a Bootstrap/jQuery
+9. [Graphviz DOT](#sec-dot): Lenguaje auxiliar para grafos
+10. [Artefactos y Repositorio](#sec-artefactos): Estructura en Git
+11. [Limitaciones](#sec-limitaciones): Restricciones explícitas
+12. [Carácter Fundacional](#sec-fundacional): Por qué es fundacional
+
+**Parte II: Catálogo de Componentes**
+
+0. [Introducción al Catálogo](#sec-catalogo-intro)
+1. [Flujos y Estados](#sec-cat-flujos) 🔥🔥🔥 **LO MÁS IMPORTANTE**
+2. [Navegación](#sec-cat-navegacion)
+3. [Controles](#sec-cat-controles)
+4. [Contenedores](#sec-cat-contenedores)
+5. [Datos](#sec-cat-datos)
+6. [Mensajes](#sec-cat-mensajes)
+7. [Patrones de Pantalla](#sec-cat-patrones)
+
+---
+
+## Cómo Leer Este Documento {#sec-como-leer}
+
+**Si tienes 15 minutos:**
+
+Lee [Sistema Compacto](#sec-sistema-compacto) + [Flujos y Estados](#sec-cat-flujos)
+
+**Si tienes 1 hora:**
+
+Lee [Sistema Compacto](#sec-sistema-compacto), [Principios](#sec-principios), [Herramientas](#sec-herramientas), [Flujo de Trabajo](#sec-flujo), [Flujos y Estados](#sec-cat-flujos)
+
+**Si quieres entender formalmente:**
+
+Lee toda la Parte I, especialmente [Modelo Formal](#sec-modelo-formal) y [Referencias Cruzadas](#sec-crossrefs)
+
+**Si quieres implementar:**
+
+Lee [Herramientas](#sec-herramientas), [Flujo de Trabajo](#sec-flujo), [Notación ASCII](#sec-notacion-ascii), [Artefactos](#sec-artefactos), y todo el catálogo (Parte II)
+
+---
+
+**Siguiente:** [Principios Fundacionales](#sec-principios) establece los axiomas del sistema.

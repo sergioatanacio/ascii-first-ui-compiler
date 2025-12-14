@@ -1,0 +1,590 @@
+# Flujo de Trabajo: Co-diseño Humano–LLM {#sec-flujo}
+
+Esta sección describe el workflow operativo del sistema: cómo colaboran humanos y LLMs para crear especificaciones de diseño.
+
+Ver [versión compacta](#def-flujo-dual) para resumen.
+
+---
+
+## El Problema que Resuelve el Flujo Dual {#sec-problema-flujo}
+
+**Dilema fundamental:**
+
+- **Humanos diseñan rápido en ASCII puro** (VS Code + modo INSERT, ver [herramientas](#sec-herramientas))
+  - Visual, directo, sin sintaxis
+  - Pero: ASCII puro carece de semántica formal
+
+- **LLMs necesitan ASCII + referencias cruzadas** para compilar/analizar
+  - Semántico, verificable
+  - Pero: Lento y tedioso para humanos escribir referencias manualmente
+
+**Solución: Flujo dual**
+
+```
+Humano → ASCII puro (rápido, visual)
+   ↓
+ LLM → ASCII + Referencias (semántico)
+   ↓
+Humano → Revisar y refinar
+```
+
+---
+
+## Fase 1: Diseñador Humano Crea ASCII Puro {#sec-fase-1-humano}
+
+**Objetivo:** Diseñar interfaz visualmente usando solo ASCII, a máxima velocidad, SIN preocuparse por sintaxis formal.
+
+**Herramientas:**
+
+- VS Code + fuente monoespaciada
+- Modo INSERT activado
+- Solo teclado (sin mouse)
+
+**Enfoque:**
+
+🔥🔥🔥 **Prioridad 1: Flujos de usuario, estados, transiciones**
+
+- ¿Qué estados tiene cada pantalla/componente?
+- ¿Qué transiciones son permitidas?
+- ¿Qué eventos disparan qué acciones?
+- ¿Qué flujos de navegación existen?
+
+🔥🔥 **Prioridad 2: Comportamiento y reglas**
+
+- ¿Qué validaciones hay?
+- ¿Qué restricciones de negocio?
+- ¿Qué mensajes de error?
+
+🔥 **Prioridad 3: Composición visual**
+
+- ¿Qué componentes hay en la pantalla?
+- ¿Jerarquía?
+- ¿Agrupación?
+
+**Prioridad 4 (menor):** Estética visual (delegable a Bootstrap)
+
+**Ejemplo de output humano (ASCII puro):**
+
+```plaintext
+PANTALLA: KANBAN DE PROYECTO
+
++------------------+
+| SIDEBAR          |
+| - Inicio         |
+| - Proyectos (*)  |
+| - Ajustes        |
++------------------+
+
++-------------------------------------------------------------+
+| TOPBAR: Proyecto Personal    Proyectos > Personal > Kanban |
+| [Buscar...] [Actividad v] [Estado v]                        |
++-------------------------------------------------------------+
+
+CUERPO:
+
+Actividad: "Operación diaria" (Azul) | WIP=3 | Next=10:45
++-------------------+-------------------+-------------------+
+| PENDIENTE         | EN PROGRESO       | TERMINADA         |
++-------------------+-------------------+-------------------+
+| Tarea #45         | Tarea #42         | Tarea #40         |
+| Auto: Insert      | Manual            | Manual            |
+| 10:30             | WIP TTL=15m       | Done 10:20        |
+| [Abrir][Cancelar] | [Abrir][Cancelar] | [Abrir]           |
++-------------------+-------------------+-------------------+
+| Tarea #46         | Tarea #43         |                   |
+| ...               | ...               |                   |
++-------------------+-------------------+-------------------+
+
+TRANSICIONES (importante!!!):
+- Pendiente → En Progreso (manual, drag o click)
+- En Progreso → Pendiente (manual, solo si WIP > min_wip)
+- En Progreso → Terminada (manual o auto si TTL expira)
+- En Progreso → Cancelada (manual o auto si TTL expira)
+- BLOQUEADAS:
+  * Terminada → cualquier estado (inmutable)
+  * Cancelada → cualquier estado (inmutable)
+  * Pendiente → Terminada (debe pasar por En Progreso)
+
+EVENTOS:
+- Drag & drop de tarea → validar transición antes de aplicar
+- Click en tarea → abrir modal de detalle
+- Click en [Cancelar] → abrir modal cancelar con dropdown motivo
+
+MODALES:
+
++------------------------------------------+
+| MODAL: CANCELAR TAREA                    |
++------------------------------------------+
+| Motivo: [Manual v]                       |
+|         Opciones: Manual, Auto TTL       |
+| Nota:   [________________________________]|
++------------------------------------------+
+| [CANCELAR TAREA]  [CERRAR]               |
++------------------------------------------+
+
+REGLAS:
+- Solo tareas en "En Progreso" pueden cancelarse manualmente
+- Motivo es obligatorio
+- Si motivo = "Auto TTL", campo Nota está deshabilitado
+```
+
+**Características de este diseño:**
+
+✅ Rápido de crear (solo teclado, modo INSERT)
+✅ Visual (humano entiende inmediatamente)
+✅ Enfocado en **flujos, estados, transiciones** (lo importante)
+✅ Incluye reglas de negocio
+❌ NO tiene referencias cruzadas formales
+❌ NO tiene IDs estables
+❌ Repetición de componentes (Sidebar, Topbar, Modal)
+
+**Este es el input para la Fase 2.**
+
+---
+
+## Fase 2: LLM Traduce a ASCII + Referencias Cruzadas {#sec-fase-2-llm}
+
+**Objetivo:** Transformar el ASCII puro del humano en una especificación formal con referencias cruzadas, IDs estables y estructura modular.
+
+**Input:** El diseño ASCII puro de la Fase 1
+
+**Output:** Conjunto de archivos `.qmd` con:
+
+- Pantallas en `screens/*.qmd` (con referencias)
+- Definiciones reutilizables en `includes/defs.qmd`
+- Flujos y estados en `includes/flows.qmd`
+- Reglas globales en `includes/rules.qmd`
+
+**Prompt para LLM:**
+
+```markdown
+Eres un asistente especializado en traducir diseños ASCII puros a especificaciones formales usando el Sistema ASCII-First.
+
+ENTRADA: Diseño ASCII creado por humano (ver más abajo)
+
+TU TAREA:
+1. Identificar componentes reutilizables (Sidebar, Topbar, Modales, Cards)
+2. Extraer UNA definición por componente multilínea en `includes/defs.qmd`
+3. Crear pantalla principal en `screens/kanban.qmd` usando referencias
+4. Extraer estados y transiciones a `includes/flows.qmd`
+5. Extraer reglas globales a `includes/rules.qmd`
+
+REGLAS:
+- Componentes multilínea → definir UNA VEZ con ID: ###### Nombre {#def-nombre}
+- En pantallas → invocar por referencia: [Nombre](#def-nombre)
+- Estados, transiciones, eventos → SIEMPRE explícitos
+- Mantener legibilidad ASCII
+- Preservar TODO el comportamiento y reglas del diseño original
+
+SINTAXIS DE REFERENCIAS:
+- Definición: ###### Componente {#def-componente}
+- Invocación: [Componente](#def-componente)
+
+[PEGAR AQUÍ EL DISEÑO ASCII PURO DEL HUMANO]
+```
+
+**Output esperado del LLM:**
+
+###### Archivo: screens/kanban.qmd {#ejemplo-kanban-traducido}
+
+```markdown
+## Pantalla Kanban {#sec-kanban}
+
+**Propósito:** Visualizar y gestionar tareas por estado en formato Kanban.
+
+**Estados de pantalla:** view, filtering, dragging, modal_detail_open, modal_cancel_open
+
+**Transiciones de tarea:** Ver [Transiciones de Tarea](#sec-task-transitions)
+
+**Eventos:**
+- drag_start: Iniciar arrastre de [Card Tarea](#def-card-tarea)
+- drag_over: Validar transición (ver [reglas](#sec-task-transitions))
+- drop: Aplicar transición si válida, sino mostrar [Alert Error](#def-alert-error)
+- click_task: Abrir [Modal Detalle](#def-modal-detalle)
+- click_cancel: Abrir [Modal Cancelar](#def-modal-cancelar)
+
+**Estructura:**
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+
+[Topbar](#def-topbar)
+
+Actividad: "Operación diaria" <TAG:■ Azul> | WIP=3 | Next=10:45
+
+Kanban:
+  [Lane Pendiente](#def-lane)
+    [Card Tarea](#def-card-tarea) #45
+    [Card Tarea](#def-card-tarea) #46
+
+  [Lane En Progreso](#def-lane)
+    [Card Tarea](#def-card-tarea) #42
+    [Card Tarea](#def-card-tarea) #43
+
+  [Lane Terminada](#def-lane)
+    [Card Tarea](#def-card-tarea) #40
+\`\`\`
+
+**Acciones disponibles:**
+- [Modal Detalle Tarea](#def-modal-detalle)
+- [Modal Cancelar Tarea](#def-modal-cancelar)
+
+**Reglas:**
+Ver [Reglas de Transición](#sec-task-transitions) y [Reglas de Cancelación](#sec-cancel-rules)
+```
+
+###### Archivo: includes/defs.qmd {#ejemplo-defs-traducido}
+
+```markdown
+# Definiciones Reutilizables
+
+###### Sidebar {#def-sidebar}
+
+\`\`\`plaintext
++------------------+
+| SIDEBAR          |
++------------------+
+| [ Inicio ]       |
+| [ Proyectos ] (*)|
+| [ Ajustes ]      |
++------------------+
+\`\`\`
+
+**Eventos:** click → navegar a sección
+
+---
+
+###### Topbar {#def-topbar}
+
+\`\`\`plaintext
++--------------------------------------------------------------+
+| Proyecto: [Personal v]   Proyectos > Personal > Kanban      |
+| [Buscar...] [Actividad v] [Estado v]                        |
++--------------------------------------------------------------+
+\`\`\`
+
+**Componentes internos:** [Buscador](#def-buscador), [Dropdown](#def-dropdown)
+
+---
+
+###### Card Tarea {#def-card-tarea}
+
+\`\`\`plaintext
++-------------------+
+| Tarea #45         |
+| <TAG:Pendiente>   |
+| Auto: Insert      |
+| 10:30             |
+| [Abrir][Cancelar] |
++-------------------+
+\`\`\`
+
+**Estados:** Ver [Estados de Tarea](#sec-task-states)
+**Eventos:** click → [Modal Detalle](#def-modal-detalle), click_cancel → [Modal Cancelar](#def-modal-cancelar)
+
+---
+
+###### Lane {#def-lane}
+
+\`\`\`plaintext
++-------------------+
+| NOMBRE ESTADO     |
++-------------------+
+| (contenedor       |
+|  de cards)        |
++-------------------+
+\`\`\`
+
+**Drop zone:** Valida transición antes de aceptar drop
+
+---
+
+###### Modal Cancelar Tarea {#def-modal-cancelar}
+
+\`\`\`plaintext
++------------------------------------------+
+| MODAL: CANCELAR TAREA                    |
++------------------------------------------+
+| Motivo*: [DD: Manual v]                  |
+|          Opciones: Manual, Auto TTL      |
+| Nota:    [IN: ____________________________]|
++------------------------------------------+
+| [BTN!:Cancelar Tarea]  [BTN:Cerrar]      |
++------------------------------------------+
+\`\`\`
+
+**Estados:** open, closed
+**Eventos:** submit (validar), cancel, escape
+**Reglas:** Ver [Reglas de Cancelación](#sec-cancel-rules)
+```
+
+###### Archivo: includes/flows.qmd {#ejemplo-flows-traducido}
+
+```markdown
+# Flujos y Estados
+
+## Estados de Tarea {#sec-task-states}
+
+- **InActivity:** En planificación, no visible en Kanban
+- **Pendiente:** Insertada, esperando ejecución
+- **En Progreso:** Actualmente ejecutándose (WIP)
+- **Terminada:** Completada (inmutable)
+- **Cancelada:** Cancelada manual o auto (inmutable)
+
+## Transiciones de Tarea {#sec-task-transitions}
+
+**Permitidas:**
+
+\`\`\`plaintext
+InActivity → Pendiente           (auto: insert en intervalo)
+Pendiente → En Progreso          (manual: drag o click)
+En Progreso → Pendiente          (manual, si WIP > min_wip)
+En Progreso → Terminada          (manual o auto: TTL expira)
+En Progreso → Cancelada          (manual o auto: TTL expira)
+\`\`\`
+
+**Bloqueadas:**
+
+\`\`\`plaintext
+Terminada → *                    (inmutable)
+Cancelada → *                    (inmutable)
+Pendiente → Terminada            (debe pasar por En Progreso)
+InActivity → En Progreso         (debe pasar por Pendiente)
+\`\`\`
+
+**Validación:** Ver [Regla de Validación de Transiciones](#inv-transition-validation)
+
+**Representación visual:** Ver [Diagrama FSM](#fig-task-fsm) (Graphviz DOT)
+```
+
+###### Archivo: includes/rules.qmd {#ejemplo-rules-traducido}
+
+```markdown
+# Reglas Globales
+
+## Reglas de Cancelación {#sec-cancel-rules}
+
+###### Regla: Solo En Progreso Cancelable {#inv-only-wip-cancelable}
+
+Solo tareas en estado "En Progreso" pueden cancelarse manualmente.
+
+**Formalización:**
+\`\`\`
+∀ tarea. CancelRequest(tarea) → Estado(tarea) = EnProgreso
+\`\`\`
+
+---
+
+###### Regla: Motivo Obligatorio {#inv-motivo-obligatorio}
+
+Campo "Motivo" es obligatorio en [Modal Cancelar](#def-modal-cancelar).
+
+---
+
+###### Regla: Nota Deshabilitada si Auto TTL {#inv-nota-disabled-auto}
+
+Si Motivo = "Auto TTL", campo "Nota" está deshabilitado.
+
+**Implementación en compilación:**
+\`\`\`javascript
+$('#motivo').on('change', function() {
+  if ($(this).val() === 'Auto TTL') {
+    $('#nota').prop('disabled', true).val('');
+  } else {
+    $('#nota').prop('disabled', false);
+  }
+});
+\`\`\`
+
+---
+
+## Regla de Validación de Transiciones {#inv-transition-validation}
+
+Antes de aplicar transición (drag & drop o click), validar contra [Transiciones Permitidas](#sec-task-transitions).
+
+**Pseudocódigo:**
+\`\`\`
+function validarTransicion(tarea, nuevoEstado):
+  estadoActual = tarea.estado
+  if (estadoActual, nuevoEstado) in TRANSICIONES_PERMITIDAS:
+    return OK
+  else:
+    mostrar [Alert Error](#def-alert-error)
+    return BLOCKED
+\`\`\`
+```
+
+**Características del output del LLM:**
+
+✅ Referencias cruzadas formales
+✅ IDs estables (`#def-*`, `#sec-*`, `#inv-*`)
+✅ Modular (archivos separados por responsabilidad)
+✅ Comportamiento explícito (estados, transiciones, eventos, reglas)
+✅ Legible para humanos (ASCII preservado)
+✅ Compilable (semántica formal)
+✅ Git-friendly (archivos pequeños, cambios localizados)
+
+**Este es el input para la Fase 3.**
+
+---
+
+## Fase 3: Humano Revisa y Refina {#sec-fase-3-revision}
+
+**Objetivo:** El diseñador humano revisa la traducción del LLM, verifica corrección y refina según necesidad.
+
+**Tareas de revisión:**
+
+| Aspecto | Verificación | Acción si incorrecto |
+|---------|--------------|----------------------|
+| **Comportamiento** | ¿Se preservaron TODAS las transiciones/reglas? | Editar `includes/flows.qmd` o `includes/rules.qmd` |
+| **Referencias** | ¿Todas las refs apuntan a definiciones existentes? | Agregar definición faltante o corregir ref |
+| **ASCII** | ¿Los componentes multilínea están correctos? | Editar `includes/defs.qmd` (modo INSERT) |
+| **Modularidad** | ¿Hay repetición innecesaria? | Extraer a nueva definición |
+| **Semántica** | ¿IDs son descriptivos? | Renombrar (búsqueda/reemplazo en VS Code) |
+
+**Herramientas de revisión:**
+
+- **VS Code:** Ver preview de Markdown (`Ctrl+K V`)
+- **Git diff:** Comparar con diseño original (si estaba en Git)
+- **Búsqueda:** Verificar que todas las refs resuelven (`Ctrl+Shift+F`)
+
+**Ejemplo de refinamiento:**
+
+```markdown
+# LLM generó:
+###### Modal Cancelar Tarea {#def-modal-cancelar}
+
+# Humano refina:
+###### Modal Cancelar Tarea {#def-modal-cancelar-tarea}
+                                          ↑ ID más específico
+
+# Y actualiza referencias:
+[Modal Cancelar Tarea](#def-modal-cancelar-tarea)
+```
+
+**Iteración:**
+
+Si el humano hace cambios significativos, puede volver a Fase 2 (pedir al LLM que ajuste la traducción).
+
+**Commit:**
+
+```bash
+git add screens/kanban.qmd includes/*.qmd
+git commit -m "Add Kanban screen with task transitions
+
+- Define task states and allowed transitions
+- Add Modal Cancelar with validation rules
+- Extract reusable components (Sidebar, Topbar, Card)
+"
+```
+
+---
+
+## Fase 4 (Opcional): Compilación a HTML/JS {#sec-fase-4-compilacion}
+
+**Objetivo:** Generar prototipo ejecutable para validación visual y captura con usuarios.
+
+**Proceso:**
+
+1. Renderizar especificación a `unified.md`:
+   ```bash
+   quarto render index.qmd --to markdown
+   ```
+
+2. Solicitar al LLM compilación a HTML/JS:
+   ```markdown
+   Tienes una especificación completa en Markdown con ASCII + referencias.
+
+   TAREA: Compilar a Bootstrap + jQuery (CDN).
+
+   REGLAS:
+   - Respetar [Estados de Tarea](#sec-task-states)
+   - Respetar [Transiciones Permitidas](#sec-task-transitions)
+   - Implementar validación antes de transiciones
+   - Renderizar todos los componentes referenciados
+   - JavaScript mínimo, eventos explícitos
+
+   OUTPUT:
+   - index.html (Bootstrap CDN)
+   - app.js (jQuery, validaciones)
+   ```
+
+3. LLM genera `docs/index.html` y `docs/app.js`
+
+4. Probar localmente:
+   ```bash
+   # Servidor local simple
+   python -m http.server 8000
+   # Abrir http://localhost:8000/docs/
+   ```
+
+5. Validar comportamiento:
+   - ¿Las transiciones bloqueadas están bloqueadas?
+   - ¿Los modales se abren correctamente?
+   - ¿Las validaciones funcionan?
+
+**Ver** [sección de compilación](#sec-compilacion) para detalles técnicos.
+
+---
+
+## Flujo Completo: Diagrama {#fig-workflow-completo}
+
+```plaintext
+┌─────────────────────────────────────────────────────────┐
+│ FASE 1: HUMANO DISEÑA (VS Code + INSERT)               │
+│                                                         │
+│ ASCII puro, rápido, visual                             │
+│ Enfoque: Flujos, Estados, Transiciones, Reglas         │
+│                                                         │
+│ Output: diseño.txt (ASCII puro)                        │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│ FASE 2: LLM TRADUCE                                     │
+│                                                         │
+│ Input: diseño.txt                                       │
+│ Proceso: Identificar componentes, extraer referencias  │
+│                                                         │
+│ Output: screens/*.qmd, includes/*.qmd                  │
+│         (ASCII + Referencias + IDs estables)            │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│ FASE 3: HUMANO REVISA (VS Code)                        │
+│                                                         │
+│ Verificar: Comportamiento, Referencias, Semántica      │
+│ Refinar: IDs, Modularidad, Reglas                      │
+│                                                         │
+│ Commit: git add, git commit                            │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ↓
+┌─────────────────────────────────────────────────────────┐
+│ FASE 4 (OPCIONAL): LLM COMPILA                         │
+│                                                         │
+│ Input: unified.md (quarto render)                      │
+│ Proceso: Generar Bootstrap + jQuery                    │
+│                                                         │
+│ Output: docs/index.html, docs/app.js                   │
+│         (Prototipo ejecutable)                         │
+└─────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Ventajas del Flujo Dual {#sec-ventajas-flujo-dual}
+
+| Ventaja | Descripción |
+|---------|-------------|
+| **Velocidad humana** | Diseñador usa solo teclado, modo INSERT, ASCII puro (sin sintaxis) |
+| **Precisión LLM** | LLM extrae estructura formal, IDs, referencias (tarea repetitiva) |
+| **Legibilidad preservada** | ASCII se mantiene en ambas fases (humano puede leer y editar todo) |
+| **Trazabilidad** | Git diff muestra cambios semánticos (estados, reglas, componentes) |
+| **Verificabilidad** | Referencias formales permiten chequeos automáticos |
+| **Escalabilidad** | Humano no se ahoga en sintaxis; LLM no se confunde con ASCII puro |
+
+---
+
+**Siguiente:** [Modelo Formal](#sec-modelo-formal) - Formalización de tipos y predicados verificables.
