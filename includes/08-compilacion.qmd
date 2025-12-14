@@ -1,0 +1,435 @@
+# Compilación a Bootstrap/jQuery {#sec-compilacion}
+
+Esta sección describe el proceso de traducción de la especificación ASCII + referencias a un prototipo ejecutable en HTML/JS.
+
+Ver [versión compacta](#def-compilacion-target) para resumen.
+
+---
+
+## Objetivo de la Compilación {#sec-objetivo-compilacion}
+
+**Propósito:** Generar prototipo ejecutable para:
+
+1. **Validación visual** con stakeholders
+2. **Pruebas de usuario** (usability testing)
+3. **Captura de pantallas** para documentación
+4. **Demo** de flujos e interacciones
+
+**NO es el objetivo:**
+
+- Producción (código optimizado, performance)
+- Diseño pixel-perfect (Bootstrap defaults son suficientes)
+- Fuente de verdad (`.qmd` sigue siendo la fuente)
+
+---
+
+## Stack Tecnológico {#sec-stack-compilacion}
+
+###### HTML {#def-html-compilacion}
+
+Estructura con **Bootstrap 5 vía CDN** (sin build step).
+
+**Por qué Bootstrap:**
+- Componentes estándar (modal, card, button, navbar)
+- Grid system para layout
+- Responsive por defecto
+- Sin configuración
+
+---
+
+###### JavaScript {#def-js-compilacion}
+
+**jQuery vía CDN** para:
+- Manejo de eventos
+- Manipulación DOM
+- Validaciones
+- Transiciones de estado
+
+**Por qué jQuery:**
+- Sintaxis concisa
+- Compatible con Bootstrap
+- Sin build step
+- Familiar para LLMs
+
+---
+
+###### CSS {#def-css-compilacion}
+
+**Mínimo personalizado**, solo para:
+- Colores de tags/estados
+- Espaciado ASCII-like (fuente monoespaciada opcional)
+
+---
+
+## Proceso de Compilación {#sec-proceso-compilacion-detallado}
+
+###### Paso 1: Renderizar a Markdown Unificado {#def-paso-1-render}
+
+```bash
+quarto render index.qmd --to markdown --output unified.md
+```
+
+**Output:** `unified.md` contiene toda la especificación expandida.
+
+---
+
+###### Paso 2: Solicitar Compilación a LLM {#def-paso-2-llm}
+
+**Prompt:**
+
+```markdown
+Tienes una especificación completa de UI/UX en Markdown con ASCII + referencias cruzadas.
+
+INPUT: unified.md (ver contenido más abajo)
+
+TAREA: Compilar a prototipo Bootstrap 5 + jQuery.
+
+RESTRICCIONES CRÍTICAS:
+1. Respetar TODOS los estados declarados
+2. Respetar TODAS las transiciones permitidas/bloqueadas
+3. Implementar validaciones antes de transiciones
+4. Renderizar TODOS los componentes referenciados
+5. NO inventar comportamiento no especificado
+
+SALIDA:
+- index.html (Bootstrap 5 CDN)
+- app.js (jQuery, eventos, validaciones, estados)
+- (opcional) custom.css (mínimo)
+
+DETALLES TÉCNICOS:
+- Bootstrap: https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css
+- jQuery: https://code.jquery.com/jquery-3.7.0.min.js
+- Usar data attributes para estados: data-state="Pendiente"
+- Eventos explícitos (no delegados complejos)
+- Validación inline con mensajes claros
+
+[PEGAR unified.md AQUÍ]
+```
+
+---
+
+###### Paso 3: LLM Genera Código {#def-paso-3-output}
+
+**Ejemplo de output:**
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Kanban</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="custom.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">APP</div>
+        <a href="#" class="sidebar-item">Inicio</a>
+        <a href="#" class="sidebar-item active">Proyectos</a>
+        <a href="#" class="sidebar-item">Ajustes</a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <nav class="navbar navbar-light bg-light">
+            <div class="container-fluid">
+                <span>Proyecto: <select id="proyecto-select"><option>Personal</option></select></span>
+                <span>Proyectos > Personal > Kanban</span>
+                <input type="text" class="form-control" placeholder="Buscar...">
+                <select class="form-select"><option>Actividad</option></select>
+            </div>
+        </nav>
+
+        <!-- Kanban Board -->
+        <div class="kanban-board">
+            <div class="kanban-lane" data-state="Pendiente">
+                <h5>Pendiente</h5>
+                <div class="card task-card" data-id="45" data-state="Pendiente">
+                    <div class="card-body">
+                        <span class="badge bg-primary">■ Azul</span>
+                        Tarea: Operación X
+                        <p>Estado: <span class="badge bg-warning">Pendiente</span></p>
+                        <button class="btn btn-sm btn-primary">Abrir</button>
+                        <button class="btn btn-sm btn-danger">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="kanban-lane" data-state="En Progreso">
+                <h5>En Progreso</h5>
+                <!-- Cards... -->
+            </div>
+
+            <div class="kanban-lane" data-state="Terminada">
+                <h5>Terminada</h5>
+                <!-- Cards... -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Cancelar -->
+    <div class="modal fade" id="modalCancelar" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5>CANCELAR TAREA</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <label>Motivo*:</label>
+                    <select id="motivo" class="form-select">
+                        <option>Manual</option>
+                        <option>Auto TTL</option>
+                    </select>
+                    <label>Nota:</label>
+                    <textarea id="nota" class="form-control"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-danger" id="btnCancelarTarea">Cancelar Tarea</button>
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+```
+
+```javascript
+// app.js
+
+// Estados permitidos (de la especificación)
+const TRANSICIONES_PERMITIDAS = [
+    ['Pendiente', 'En Progreso'],
+    ['En Progreso', 'Pendiente'],
+    ['En Progreso', 'Terminada'],
+    ['En Progreso', 'Cancelada']
+];
+
+function transicionPermitida(desde, hasta) {
+    return TRANSICIONES_PERMITIDAS.some(
+        ([a, b]) => a === desde && b === hasta
+    );
+}
+
+// Drag & Drop con validación
+$('.task-card').on('dragstart', function(e) {
+    e.originalEvent.dataTransfer.setData('cardId', $(this).data('id'));
+    e.originalEvent.dataTransfer.setData('fromState', $(this).data('state'));
+});
+
+$('.kanban-lane').on('dragover', function(e) {
+    e.preventDefault();
+});
+
+$('.kanban-lane').on('drop', function(e) {
+    e.preventDefault();
+    const cardId = e.originalEvent.dataTransfer.getData('cardId');
+    const fromState = e.originalEvent.dataTransfer.getData('fromState');
+    const toState = $(this).data('state');
+
+    // VALIDACIÓN (preservación de reglas)
+    if (!transicionPermitida(fromState, toState)) {
+        alert(`Transición ${fromState} → ${toState} no permitida`);
+        return;
+    }
+
+    // Aplicar transición
+    const $card = $(`.task-card[data-id="${cardId}"]`);
+    $card.data('state', toState);
+    $(this).append($card);
+
+    // Actualizar badge de estado
+    $card.find('.badge.bg-warning, .badge.bg-info, .badge.bg-success')
+        .removeClass('bg-warning bg-info bg-success')
+        .addClass(getStateBadge(toState))
+        .text(toState);
+});
+
+function getStateBadge(state) {
+    const badges = {
+        'Pendiente': 'bg-warning',
+        'En Progreso': 'bg-info',
+        'Terminada': 'bg-success',
+        'Cancelada': 'bg-secondary'
+    };
+    return badges[state] || 'bg-secondary';
+}
+
+// Modal Cancelar: Deshabilitar nota si Auto TTL
+$('#motivo').on('change', function() {
+    if ($(this).val() === 'Auto TTL') {
+        $('#nota').prop('disabled', true).val('');
+    } else {
+        $('#nota').prop('disabled', false);
+    }
+});
+
+// Botón Cancelar: Validar que solo "En Progreso" se puede cancelar
+$('.task-card .btn-danger').on('click', function() {
+    const $card = $(this).closest('.task-card');
+    const state = $card.data('state');
+
+    if (state !== 'En Progreso') {
+        alert('Solo tareas En Progreso pueden cancelarse');
+        return;
+    }
+
+    // Abrir modal
+    const cardId = $card.data('id');
+    $('#modalCancelar').data('cardId', cardId).modal('show');
+});
+
+// Confirmar cancelación
+$('#btnCancelarTarea').on('click', function() {
+    const motivo = $('#motivo').val();
+    const nota = $('#nota').val();
+
+    // Validación: motivo obligatorio
+    if (!motivo) {
+        alert('Motivo es obligatorio');
+        return;
+    }
+
+    const cardId = $('#modalCancelar').data('cardId');
+    const $card = $(`.task-card[data-id="${cardId}"]`);
+
+    // Aplicar transición a Cancelada
+    $card.data('state', 'Cancelada');
+    $('.kanban-lane[data-state="Cancelada"]').append($card);
+    $card.find('.badge').removeClass().addClass('badge bg-secondary').text('Cancelada');
+
+    // Cerrar modal
+    $('#modalCancelar').modal('hide');
+
+    // Toast de confirmación
+    showToast('success', 'Tarea cancelada correctamente');
+});
+
+function showToast(type, message) {
+    const toast = $('<div class="toast align-items-center text-white bg-' + (type === 'success' ? 'success' : 'danger') + ' border-0" role="alert">')
+        .append('<div class="d-flex"><div class="toast-body">' + message + '</div></div>');
+    $('body').append(toast);
+    toast.toast('show');
+    setTimeout(() => toast.remove(), 3000);
+}
+```
+
+---
+
+## Propiedades de Correctitud {#sec-propiedades-correctitud}
+
+###### Preservación de Componentes {#def-preservacion-componentes-impl}
+
+**Verificación:**
+
+```javascript
+// Test: Todos los componentes referenciados están renderizados
+const componentesReferenciados = [
+    'def-sidebar',
+    'def-topbar',
+    'def-card-tarea',
+    'def-modal-cancelar'
+];
+
+componentesReferenciados.forEach(id => {
+    const elemento = document.querySelector(`[data-def-id="${id}"]`);
+    if (!elemento) {
+        console.error(`Componente ${id} no renderizado`);
+    }
+});
+```
+
+Ver [modelo formal](#inv-preservacion-componentes).
+
+---
+
+###### Preservación de Reglas de Transición {#def-preservacion-reglas-impl}
+
+**Verificación:**
+
+```javascript
+// Test: Transiciones bloqueadas están bloqueadas
+function testTransicionBloqueada(desde, hasta) {
+    const permitida = transicionPermitida(desde, hasta);
+    console.assert(!permitida, `Transición ${desde}→${hasta} debería estar bloqueada`);
+}
+
+testTransicionBloqueada('Terminada', 'Pendiente');  // Debe fallar
+testTransicionBloqueada('Cancelada', 'En Progreso'); // Debe fallar
+testTransicionBloqueada('Pendiente', 'Terminada');  // Debe fallar
+```
+
+Ver [modelo formal](#inv-preservacion-seguridad).
+
+---
+
+## Workflow de Compilación {#sec-workflow-compilacion}
+
+```
+1. Especificación .qmd (fuente de verdad)
+   ↓
+2. quarto render → unified.md
+   ↓
+3. Prompt LLM con unified.md
+   ↓
+4. LLM genera HTML/JS/CSS
+   ↓
+5. Guardar en docs/ (GitHub Pages)
+   ↓
+6. Probar localmente:
+   python -m http.server 8000
+   Abrir http://localhost:8000/docs/
+   ↓
+7. Validar comportamiento:
+   - ¿Transiciones correctas?
+   - ¿Validaciones funcionan?
+   - ¿Componentes renderizados?
+   ↓
+8. (Si OK) Commit y push a GitHub
+   ↓
+9. GitHub Pages publica automáticamente
+```
+
+---
+
+## Mapeo de Componentes ASCII a Bootstrap {#sec-mapeo-componentes}
+
+| ASCII | Bootstrap | Ejemplo |
+|-------|-----------|---------|
+| `[BTN:Guardar]` | `<button class="btn btn-primary">` | Botón primario |
+| `[BTN!:Eliminar]` | `<button class="btn btn-danger">` | Botón peligro |
+| `[IN:Nombre...]` | `<input class="form-control" placeholder="...">` | Input |
+| `[DD:Estado v]` | `<select class="form-select">` | Dropdown |
+| `<TAG:Pendiente>` | `<span class="badge bg-warning">` | Badge |
+| `{CARD:...}` | `<div class="card"><div class="card-body">` | Card |
+| `{MODAL:...}` | `<div class="modal">` | Modal |
+| `{ALERT:warning ...}` | `<div class="alert alert-warning">` | Alert |
+
+Ver [notación ASCII](#sec-notacion-ascii) para sintaxis completa.
+
+---
+
+## Limitaciones de la Compilación {#sec-limitaciones-compilacion}
+
+1. **Divergencia semántica:** Si la especificación está incompleta, el LLM puede "inventar" comportamiento
+2. **Estética limitada:** Bootstrap defaults, no diseño custom
+3. **Performance:** No optimizado para producción
+4. **Accesibilidad:** Básica, no exhaustiva (ARIA, keyboard nav)
+
+**Mitigaciones:**
+
+- Especificación completa y explícita (ver [determinismo](#inv-determinismo-detallado))
+- Tests de validación (preservación de componentes y reglas)
+- Iteración: Si comportamiento diverge, corregir especificación y recompilar
+
+---
+
+**Siguiente:** [Graphviz DOT](#sec-dot) - Lenguaje auxiliar para grafos de estados y flujos.

@@ -1,0 +1,343 @@
+# Carácter Fundacional del Sistema {#sec-fundacional}
+
+Esta sección argumenta por qué este sistema constituye una propuesta **fundacional** y no meramente una herramienta o convención.
+
+---
+
+## Definición de "Fundacional" {#sec-def-fundacional}
+
+Un sistema es **fundacional** cuando establece:
+
+1. **Axiomas metodológicos** (principios no negociables)
+2. **Cambio de paradigma** (nueva forma de pensar el problema)
+3. **Formalización** (base teórica verificable)
+4. **Separación de concerns** (nueva división de responsabilidades)
+
+Este sistema cumple los cuatro requisitos.
+
+---
+
+## Axioma 1: Comportamiento > Visual {#def-axioma-comportamiento}
+
+**Enunciado:**
+
+El diseño de **flujos, estados, transiciones e interactividad** es más importante que el diseño de **presentación visual**.
+
+**Cambio de paradigma:**
+
+| Paradigma Tradicional | Paradigma Fundacional |
+|----------------------|----------------------|
+| Diseño = Pantallas bonitas | Diseño = Especificación de comportamiento |
+| Herramienta: Figma | Herramienta: Texto + Git |
+| Output: Mockups visuales | Output: Contrato semántico |
+| Semántica: Implícita/opaca | Semántica: Explícita/verificable |
+
+**Consecuencia metodológica:**
+
+Diseñadores UI/UX deben **especificar semántica primero, estética después**.
+
+Ver [principio de comportamiento](#inv-comportamiento-primero).
+
+---
+
+## Axioma 2: ASCII como Representación Primaria {#def-axioma-ascii}
+
+**Enunciado:**
+
+Toda interfaz tiene una representación ASCII suficiente para comunicar estructura, componentes y flujo.
+
+**Cambio de paradigma:**
+
+ASCII deja de ser "boceto preliminar" y se convierte en **fuente de verdad**.
+
+**Implicación:**
+
+- Diseño es **texto plano** (versionable, diffeable, trazable)
+- No dependencia de software propietario
+- Legibilidad sin renderizado
+- Bajo costo de tokens para LLMs
+
+Ver [principio ASCII-first](#inv-ascii-first-detallado).
+
+---
+
+## Axioma 3: Referencias Cruzadas como Mecanismo Formal {#def-axioma-refs}
+
+**Enunciado:**
+
+Componentes multilínea se definen UNA vez y se invocan por referencia. No por duplicación.
+
+**Cambio de paradigma:**
+
+| Paradigma Tradicional | Paradigma Fundacional |
+|----------------------|----------------------|
+| Copiar/pegar componentes | Definir una vez, referenciar muchas |
+| N versiones divergentes | 1 fuente canónica |
+| Mantenimiento distribuido | Mantenimiento centralizado |
+| LLMs fallan con multilínea | LLMs manejan refs de 1 línea |
+
+**Formalización:**
+
+```
+Resolve : Spec → (Ref → Option Definition)
+∀ ref ∈ AllRefs(spec). Resolve(spec)(ref) ≠ None
+```
+
+Ver [sección de referencias cruzadas](#sec-crossrefs).
+
+---
+
+## Axioma 4: Separación Contrato vs Producto {#def-axioma-contrato}
+
+**Enunciado:**
+
+`.qmd` (ASCII + refs) es el **contrato** (fuente de verdad). HTML/JS es el **producto** (derivado).
+
+**Cambio de paradigma:**
+
+| Paradigma Tradicional | Paradigma Fundacional |
+|----------------------|----------------------|
+| HTML es fuente de verdad | `.qmd` es fuente de verdad |
+| Diseño en herramienta visual | Diseño en texto (VS Code + INSERT) |
+| Versionado opaco | Versionado explícito (Git) |
+| Reversión imposible | Reversión total |
+
+**Consecuencia:**
+
+Nunca editar HTML directamente. Editar `.qmd` → recompilar.
+
+Ver [principio de separación](#inv-contrato-producto-detallado).
+
+---
+
+## Formalización: Apto para Coq {#sec-formalizacion-coq}
+
+**Propuesta:**
+
+El sistema define tipos, estructuras y predicados verificables en lógica de predicados.
+
+**Elementos formalizables:**
+
+```coq
+(* Tipos básicos *)
+Inductive StateId : Type := ...
+Inductive DefId : Type := ...
+
+(* Referencia *)
+Inductive Ref : Type :=
+  | DefRef : DefId -> Ref
+  | SecRef : ScreenId -> Ref.
+
+(* Especificación *)
+Record Spec : Type := {
+  screens : list Screen;
+  defs : list Definition;
+}.
+
+(* Función de resolución *)
+Definition resolve (spec : Spec) (ref : Ref) : option Definition := ...
+
+(* Predicado: Integridad referencial *)
+Definition integrity (spec : Spec) : Prop :=
+  forall ref, In ref (all_refs spec) -> resolve spec ref <> None.
+
+(* Teorema *)
+Theorem integrity_decidable : forall spec, {integrity spec} + {~integrity spec}.
+```
+
+**Beneficio:**
+
+Sistema **formalmente verificable**. Propiedades demostrables, no solo empíricas.
+
+Ver [modelo formal completo](#sec-modelo-formal).
+
+---
+
+## Separación de Concerns {#sec-separacion-concerns}
+
+El sistema introduce nueva división de responsabilidades:
+
+| Concern | Herramienta | Formato | Responsable |
+|---------|-------------|---------|-------------|
+| **Comportamiento** | VS Code + Git | `.qmd` (ASCII + refs) | Diseñador UI/UX |
+| **Traducción semántica** | LLM | `.qmd` → `.qmd` | LLM asistente |
+| **Compilación** | LLM | `.qmd` → HTML/JS | LLM compilador |
+| **Estética fina** | CSS/Figma | HTML + CSS | Diseñador visual (opcional) |
+| **Producción** | Framework | React/Vue/etc. | Desarrollador |
+
+**Cada capa tiene su fuente de verdad:**
+
+- Comportamiento: `.qmd`
+- Estética: CSS (referencia `.qmd`)
+- Producción: Código (implementa `.qmd`)
+
+---
+
+## Cambio de Flujo de Trabajo {#sec-cambio-workflow}
+
+**Workflow Tradicional:**
+
+```
+1. Wireframe (papel/Balsamiq)
+   ↓
+2. Diseño visual (Figma)
+   ↓ (ambiguo)
+3. Implementación (desarrollador infiere comportamiento)
+   ↓
+4. Testing → descubrir ambigüedades → iterar
+```
+
+**Problemas:**
+
+- Semántica implícita (no documentada)
+- Diseño visual ≠ especificación de comportamiento
+- Desarrollador debe "adivinar" transiciones, validaciones, reglas
+
+---
+
+**Workflow Fundacional:**
+
+```
+1. Especificar comportamiento (diseñador UI/UX en .qmd)
+   Estados, transiciones, eventos, reglas (EXPLÍCITOS)
+   ↓
+2. LLM traduce a ASCII + refs (si diseñador usó ASCII puro)
+   ↓
+3. Revisar contrato (.qmd)
+   ↓
+4. Compilar a prototipo (HTML/JS para validación)
+   ↓
+5. Testing de usuario → iterar sobre .qmd
+   ↓
+6. Implementación (desarrollador usa .qmd como spec)
+```
+
+**Ventajas:**
+
+- Comportamiento **explícito y documentado**
+- Desarrollador tiene **contrato claro**
+- Iteraciones sobre **fuente de verdad textual**
+- Versionado **completo en Git**
+
+---
+
+## Impacto en Roles {#sec-impacto-roles}
+
+###### Diseñador UI/UX {#def-impacto-designer}
+
+**Antes:**
+
+- Herramienta: Figma
+- Output: Pantallas visuales
+- Semántica: Implícita (en comentarios o prototipos frágiles)
+
+**Después:**
+
+- Herramienta: VS Code + modo INSERT
+- Output: Contrato `.qmd` (ASCII + refs)
+- Semántica: **Explícita** (estados, transiciones, eventos, reglas)
+- Velocidad: Igual o mayor (modo INSERT = editor visual)
+- Nuevo skill: Git básico (curva baja)
+
+**Beneficio:**
+
+Diseñador especifica **lo que realmente importa** (comportamiento), no solo "cómo se ve".
+
+---
+
+###### Desarrollador {#def-impacto-dev}
+
+**Antes:**
+
+- Input: Mockups de Figma (ambiguos)
+- Debe inferir: Estados, transiciones, validaciones, reglas
+- Riesgo: Implementar comportamiento incorrecto
+
+**Después:**
+
+- Input: Contrato `.qmd` (explícito)
+- Tiene: Estados, transiciones, validaciones, reglas (documentados)
+- Implementa: Según especificación verificable
+
+**Beneficio:**
+
+Menos ambigüedad, menos re-trabajo.
+
+---
+
+###### LLM Asistente {#def-impacto-llm}
+
+**Rol nuevo:** Traductor de ASCII puro a ASCII + refs.
+
+**Input:** Diseño ASCII puro del humano
+
+**Output:** `.qmd` modular con referencias cruzadas
+
+**Beneficio:**
+
+Humano diseña rápido (sin sintaxis), LLM estructura formalmente.
+
+---
+
+## Comparación con Sistemas Existentes {#sec-comparacion-sistemas}
+
+| Sistema | Representación | Semántica | Versionado | LLM-friendly |
+|---------|----------------|-----------|------------|--------------|
+| Figma | Binario (visual) | Implícita | Opaco | ❌ |
+| HTML/CSS directo | Código imperativo | Mezclada con presentación | Git | Parcial |
+| Storybook | Código (React/Vue) | En código (no declarativa) | Git | Parcial |
+| **Este Sistema** | **Texto (ASCII + refs)** | **Explícita y declarativa** | **Git (diffeable)** | ✅ |
+
+---
+
+## Por Qué Es Fundacional {#sec-por-que-fundacional}
+
+1. **Establece axiomas** no negociables:
+   - Comportamiento > Visual
+   - ASCII primario
+   - Referencias cruzadas formales
+   - Contrato vs Producto
+
+2. **Cambio de paradigma:**
+   - Diseño = Especificación de comportamiento (NO solo pantallas bonitas)
+   - Texto = Fuente de verdad (NO binarios visuales)
+
+3. **Formalización:**
+   - Tipos, predicados, invariantes verificables
+   - Apto para Coq, lógica de predicados
+
+4. **Separación de concerns:**
+   - Comportamiento (`.qmd`)
+   - Estética (CSS)
+   - Producción (React/Vue)
+
+5. **Habilita verificación:**
+   - Chequeos automáticos (integridad referencial)
+   - Tests de preservación (componentes, reglas)
+
+6. **Co-diseño Humano–LLM:**
+   - Workflow dual (humano rápido → LLM formal → humano revisa)
+   - Automatización sin perder control
+
+---
+
+## Conclusión {#sec-conclusion-fundacional}
+
+Este sistema NO es:
+- Una herramienta (hay muchas herramientas)
+- Una convención (hay muchas convenciones)
+- Un framework (hay muchos frameworks)
+
+Este sistema ES:
+- Una **propuesta fundacional**
+- Un **cambio de paradigma** en diseño UI/UX
+- Una **metodología verificable**
+- Un **sistema de tipos** para interfaces
+
+**Objetivo final:** Diseño UI/UX como disciplina **formal, trazable y automatizable**, sin perder legibilidad humana.
+
+---
+
+**Fin de la Monografía Fundacional.**
+
+**Siguiente:** [Catálogo de Componentes](#sec-catalogo-intro) - Empieza con [Flujos y Estados](#sec-cat-flujos), lo más importante del sistema.

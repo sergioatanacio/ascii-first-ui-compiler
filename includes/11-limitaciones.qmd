@@ -1,0 +1,343 @@
+# Limitaciones Explícitas {#sec-limitaciones}
+
+Esta sección documenta las limitaciones conocidas del sistema.
+
+Ver [versión compacta](#def-limitaciones-compacto) para resumen.
+
+---
+
+## Limitación 1: ASCII No Codifica Estética Fina {#def-lim-estetica}
+
+**Descripción:**
+
+ASCII no puede especificar:
+- Tipografía exacta (solo "monoespaciada" genérica)
+- Colores hex (`#FF5733`)
+- Espaciado preciso en píxeles (`margin: 16px`)
+- Sombras, gradientes, opacidades
+- Animaciones complejas
+
+**Ejemplo de lo que NO se puede:**
+
+```plaintext
+❌ No se puede especificar:
+   "Botón con borde redondeado de 8px, sombra
+   0 2px 4px rgba(0,0,0,0.1), padding 12px 24px"
+
+✅ Se puede especificar:
+   [BTN:Guardar] → Semántica de botón primario
+   (Bootstrap decide el estilo visual)
+```
+
+**Implicación:**
+
+El sistema NO reemplaza herramientas de diseño visual como Figma para refinamiento estético.
+
+**Mitigación:**
+
+1. Usar Bootstrap/Tailwind defaults (suficientemente buenos)
+2. Refinar estética en CSS custom DESPUÉS de compilar
+3. Mantener `.qmd` como fuente de verdad de **comportamiento**
+
+---
+
+## Limitación 2: Compilación Puede Diverger si Especificación Incompleta {#def-lim-compilacion-divergencia}
+
+**Descripción:**
+
+Si la especificación omite:
+- Estados posibles
+- Transiciones permitidas/bloqueadas
+- Validaciones
+- Eventos
+
+El LLM puede "inventar" comportamiento para llenar vacíos.
+
+**Ejemplo:**
+
+```markdown
+# Especificación incompleta:
+## Pantalla Kanban {#sec-kanban}
+
+Muestra tareas por estado. Permite drag & drop.
+
+# LLM compila y asume:
+- Estados: ["Todo", "Doing", "Done"] ← Inventado
+- Transiciones: Todas permitidas ← Inventado
+- No hay validaciones ← Omitido
+```
+
+**Consecuencia:** HTML compilado NO refleja el contrato real.
+
+**Mitigación:**
+
+1. Aplicar [principio de determinismo](#inv-determinismo-detallado)
+2. Listar TODOS los estados, transiciones, eventos explícitamente
+3. Validar HTML compilado contra especificación (tests)
+4. Usar [chequeos automáticos](#sec-verificacion-chequeos)
+
+---
+
+## Limitación 3: DOT es Auxiliar, No Expresivo para Todo {#def-lim-dot}
+
+**Descripción:**
+
+Graphviz DOT es excelente para grafos, pero:
+- No especifica comportamiento detallado
+- No muestra composición de pantallas
+- Require renderizado (no es texto puro)
+
+**Ejemplo de lo que DOT NO hace:**
+
+```dot
+❌ DOT no puede especificar:
+   "Cuando el usuario hace drag de una card,
+   validar contra transiciones permitidas,
+   y si es inválido, mostrar alert"
+
+✅ DOT puede especificar:
+   A -> B [label="permitido"];
+   A -> C [style=dashed, label="bloqueado"];
+```
+
+**Implicación:**
+
+DOT complementa ASCII, NO lo reemplaza.
+
+**Uso correcto:**
+
+- Diagrama FSM en DOT
+- Reglas de transición en texto
+- Validaciones en reglas
+
+Ver [sección de Graphviz](#sec-dot).
+
+---
+
+## Limitación 4: Dependencia de Disciplina {#def-lim-disciplina}
+
+**Descripción:**
+
+El sistema requiere que diseñadores:
+- Sigan convenciones de nomenclatura
+- Mantengan IDs únicos
+- Documenten estados y transiciones explícitamente
+- Usen referencias correctamente
+
+**Riesgo:**
+
+Violaciones causan:
+- Referencias rotas
+- Duplicación innecesaria
+- Especificación ambigua
+
+**Ejemplo de violación:**
+
+```markdown
+# Definición:
+###### Modal Cancelar {#def-modal-cancelar}
+
+# Referencia (INCORRECTA):
+[Modal de Cancelación](#def-modal-cancelacion)
+                         ^^^^^^^^^^^^^^^^
+                         ID no coincide
+```
+
+**Mitigación:**
+
+1. [Chequeos automáticos](#def-chequeo-integridad-refs) en CI/CD
+2. Snippets de VS Code para plantillas
+3. Code review (ver [checklist](#def-code-review-checklist))
+4. Linter personalizado (futuro)
+
+---
+
+## Limitación 5: Curva de Aprendizaje {#def-lim-curva-aprendizaje}
+
+**Descripción:**
+
+Diseñadores UI/UX deben aprender:
+- Sintaxis Markdown básica
+- Convenciones de referencias cruzadas
+- Git básico (commit, branch, merge)
+- VS Code + modo INSERT
+
+**Comparación:**
+
+| Aspecto | Figma | Este Sistema |
+|---------|-------|--------------|
+| Curva inicial | Baja (drag & drop) | Media (texto + Git) |
+| Semántica | No hay (solo visual) | Alta (estados, reglas) |
+| Trazabilidad | Opaca | Total (Git) |
+| Automatización | Limitada | Alta (LLMs) |
+
+**Mitigación:**
+
+1. Tutorial/workshop de 2-4 horas
+2. Plantillas y snippets
+3. Pair design (senior + junior)
+4. Documentación (esta monografía)
+
+---
+
+## Limitación 6: No Hay Diseño Responsivo Detallado {#def-lim-responsive}
+
+**Descripción:**
+
+ASCII no especifica breakpoints ni layouts móviles/tablet/desktop.
+
+**Ejemplo:**
+
+```plaintext
+❌ No se puede especificar:
+   "En mobile (<768px): sidebar se colapsa a hamburger"
+
+✅ Se puede especificar:
+   [Sidebar](#def-sidebar) existe
+   (Bootstrap hace responsive por defecto)
+```
+
+**Implicación:**
+
+Bootstrap defaults para responsive. Si se requiere comportamiento custom, especificar en reglas textuales.
+
+**Ejemplo de especificación custom:**
+
+```markdown
+## Sidebar Responsive {#def-sidebar-responsive}
+
+**Desktop (>992px):** Sidebar siempre visible a la izquierda
+
+**Tablet (768-991px):** Sidebar colapsable con toggle
+
+**Mobile (<768px):** Sidebar oculto, accesible via hamburger menu
+
+**Implementación en compilación:**
+Ver Bootstrap navbar collapse: https://getbootstrap.com/docs/5.3/components/navbar/
+```
+
+---
+
+## Limitación 7: Accesibilidad Básica {#def-lim-accesibilidad}
+
+**Descripción:**
+
+El sistema no especifica:
+- Atributos ARIA
+- Orden de tabulación
+- Screen reader text
+- Contraste de colores exacto
+
+**Mitigación:**
+
+1. Bootstrap provee ARIA básico
+2. Especificar en reglas si es crítico:
+
+```markdown
+## Regla: Accesibilidad de Modal {#inv-modal-a11y}
+
+El [Modal Cancelar](#def-modal-cancelar) DEBE:
+- Tener `role="dialog"`
+- Tener `aria-labelledby` apuntando al título
+- Capturar foco al abrir
+- Permitir ESC para cerrar
+- Retornar foco al elemento disparador al cerrar
+```
+
+---
+
+## Limitación 8: Performance No Optimizada {#def-lim-performance}
+
+**Descripción:**
+
+HTML/JS compilado es para **prototipo**, NO para producción.
+
+No hay:
+- Minificación
+- Tree shaking
+- Code splitting
+- Optimización de imágenes
+- Lazy loading
+
+**Implicación:**
+
+No usar compilado en producción directamente.
+
+**Workflow para producción:**
+
+```
+1. Especificación .qmd (fuente de verdad)
+   ↓
+2. Compilar a HTML/JS (prototipo)
+   ↓
+3. Validar con usuarios
+   ↓
+4. Implementar en framework de producción (React, Vue, etc.)
+   usando especificación .qmd como referencia
+```
+
+---
+
+## Limitación 9: LLMs No Son Perfectos {#def-lim-llms}
+
+**Descripción:**
+
+LLMs pueden:
+- Malinterpretar especificaciones ambiguas
+- Introducir errores en compilación
+- "Inventar" si hay vacíos en el contrato
+
+**Mitigación:**
+
+1. Especificación completa y explícita ([determinismo](#inv-determinismo-detallado))
+2. Revisión humana siempre (ver [Fase 3](#sec-fase-3-revision))
+3. Tests de validación (preservación de componentes y reglas)
+4. Iteración: corregir especificación → recompilar
+
+---
+
+## Limitación 10: No Reemplaza Testing de Usuario {#def-lim-user-testing}
+
+**Descripción:**
+
+El sistema especifica **qué** debe pasar, NO valida **si funciona bien** para usuarios.
+
+**Ejemplo:**
+
+```markdown
+Especificación correcta:
+- Estados: A, B, C
+- Transiciones: A→B, B→C
+- Validaciones: X, Y, Z
+
+¿Pero es usable? ¿Los usuarios entienden el flujo?
+→ Requiere testing con usuarios reales
+```
+
+**Mitigación:**
+
+1. Compilar prototipo
+2. Testing de usabilidad
+3. Iterar sobre especificación según feedback
+4. Recompilar
+
+---
+
+## Resumen de Limitaciones {#sec-resumen-limitaciones}
+
+| Limitación | Severidad | Mitigación |
+|------------|-----------|------------|
+| No especifica estética fina | Media | Bootstrap defaults |
+| Compilación puede divergir | Alta | Especificación completa |
+| DOT es auxiliar | Baja | Complementar con texto |
+| Requiere disciplina | Media | Chequeos automáticos |
+| Curva de aprendizaje | Media | Capacitación |
+| No responsive detallado | Baja | Bootstrap defaults |
+| Accesibilidad básica | Media | Especificar en reglas |
+| Performance no optimizada | Baja | Solo prototipo |
+| LLMs no perfectos | Alta | Revisión humana |
+| No reemplaza user testing | N/A | Workflow incluye testing |
+
+---
+
+**Siguiente:** [Carácter Fundacional](#sec-fundacional) - Por qué este sistema es fundacional.

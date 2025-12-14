@@ -1,0 +1,58 @@
+# Datos {#sec-cat-datos}
+
+Componentes para mostrar datos: Tablas, listas, feeds.
+
+---
+
+###### Tabla Simple {#def-tabla}
+
+```plaintext
+| Columna 1  | Columna 2   | Acciones           |
+|------------|-------------|--------------------|
+| Dato A     | Dato B      | [BTN:Ver]          |
+| Dato C     | Dato D      | [BTN:Ver]          |
+```
+
+**Eventos:**
+- click row → seleccionar
+- click botón acción → ejecutar acción
+
+---
+
+###### Lista de Items {#def-lista}
+
+```plaintext
+- Item 1 <TAG:Estado> [BTN:Acción]
+- Item 2 <TAG:Estado> [BTN:Acción]
+- Item 3 <TAG:Estado> [BTN:Acción]
+```
+
+Macro: `{LIST:Items}`
+
+---
+
+###### Feed de Eventos {#def-feed}
+
+```plaintext
+10:35 [TAG:■ Azul] En Progreso → Cancelada (Auto: TTL)
+10:20 [TAG:■ Verde] Pendiente → En Progreso (Manual)
+10:05 [TAG:■ Azul] InActivity → Pendiente (Auto: Insert)
+```
+
+**Ordenamiento:** Más reciente primero
+
+---
+
+###### Paginación {#def-paginacion}
+
+```plaintext
+[<] 1 2 3 ... 10 [>]
+```
+
+**Eventos:**
+- click número → ir a página
+- click [<]/[>] → página anterior/siguiente
+
+---
+
+**Siguiente:** [Mensajes](#sec-cat-mensajes).

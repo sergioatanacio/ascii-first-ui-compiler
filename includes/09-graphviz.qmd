@@ -1,0 +1,363 @@
+# Graphviz DOT como Lenguaje Auxiliar {#sec-dot}
+
+Esta sección describe el uso de Graphviz DOT para representar grafos de estados, flujos de usuario y navegación.
+
+Ver [versión compacta](#def-dot-compacto) para resumen.
+
+---
+
+## Rol de DOT en el Sistema {#sec-rol-dot}
+
+**Principio rector:** DOT es **auxiliar**, NO primario.
+
+**ASCII sigue siendo primario** (ver [principio ASCII-first](#inv-ascii-first-detallado)).
+
+**Cuándo usar DOT:**
+
+- Grafos de navegación (pantallas y transiciones entre ellas)
+- Máquinas de estados (FSM) de entidades
+- Jerarquías de dominio
+- Flujos de usuario complejos
+
+**Cuándo NO usar DOT:**
+
+- Pantallas individuales (usar ASCII)
+- Componentes visuales (usar ASCII)
+- Reglas de negocio (usar texto explícito)
+
+---
+
+## Sintaxis Básica de DOT {#sec-sintaxis-dot}
+
+###### Grafo Dirigido {#def-dot-digraph}
+
+```dot
+digraph NombreGrafo {
+    A -> B;
+    B -> C;
+    C -> A;
+}
+```
+
+---
+
+###### Estados de Máquina {#def-dot-fsm}
+
+```dot
+digraph TaskFSM {
+    // Nodos (estados)
+    InActivity [shape=circle, label="In\nActivity"];
+    Pendiente [shape=circle];
+    EnProgreso [shape=circle, label="En\nProgreso"];
+    Terminada [shape=doublecircle];  // Estado final
+    Cancelada [shape=doublecircle];
+
+    // Transiciones
+    InActivity -> Pendiente [label="auto: insert"];
+    Pendiente -> EnProgreso [label="manual"];
+    EnProgreso -> Pendiente [label="manual\n(WIP>min)"];
+    EnProgreso -> Terminada [label="manual\nOR auto: TTL"];
+    EnProgreso -> Cancelada [label="manual\nOR auto: TTL"];
+}
+```
+
+**Renderiza como diagrama FSM visual.**
+
+---
+
+###### Grafo de Navegación {#def-dot-navegacion}
+
+```dot
+digraph AppNavigation {
+    // Pantallas
+    Login [shape=box];
+    Dashboard [shape=box];
+    ProjectList [shape=box, label="Lista\nProyectos"];
+    ProjectDetail [shape=box, label="Detalle\nProyecto"];
+    Kanban [shape=box];
+
+    // Navegación
+    Login -> Dashboard [label="login success"];
+    Dashboard -> ProjectList [label="ver proyectos"];
+    ProjectList -> ProjectDetail [label="click proyecto"];
+    ProjectDetail -> Kanban [label="ver kanban"];
+    Kanban -> ProjectDetail [label="back"];
+}
+```
+
+---
+
+## Integración con Especificación {#sec-integracion-dot}
+
+**DOT vive en bloques de código dentro de `.qmd`:**
+
+```markdown
+## Estados de Tarea {#sec-task-states}
+
+**Lista de estados:**
+- InActivity
+- Pendiente
+- En Progreso
+- Terminada
+- Cancelada
+
+**Diagrama FSM:**
+
+\`\`\`{dot}
+//| label: fig-task-fsm
+//| fig-cap: "Máquina de estados de Tarea"
+
+digraph TaskFSM {
+    rankdir=LR;
+
+    InActivity -> Pendiente [label="auto"];
+    Pendiente -> EnProgreso [label="manual"];
+    EnProgreso -> Pendiente [label="manual"];
+    EnProgreso -> Terminada [label="manual/auto"];
+    EnProgreso -> Cancelada [label="manual/auto"];
+
+    Terminada [shape=doublecircle];
+    Cancelada [shape=doublecircle];
+}
+\`\`\`
+
+**Transiciones bloqueadas:**
+- Terminada → * (inmutable)
+- Cancelada → * (inmutable)
+- Pendiente → Terminada (debe pasar por En Progreso)
+
+Ver [Transiciones de Tarea](#sec-task-transitions) para reglas detalladas.
+```
+
+**Quarto renderiza el bloque DOT como imagen SVG/PNG.**
+
+---
+
+## Correspondencia con Reglas {#sec-correspondencia-dot-reglas}
+
+**Regla de consistencia:**
+
+Cuando una transición existe en reglas textuales, DEBE existir en el grafo DOT (y viceversa).
+
+**Ejemplo:**
+
+```markdown
+## Transiciones de Tarea {#sec-task-transitions}
+
+**Texto:**
+- Pendiente → En Progreso (permitido, manual)
+- En Progreso → Terminada (permitido, manual/auto)
+- Pendiente → Terminada (bloqueado)
+
+**Diagrama:**
+
+\`\`\`{dot}
+digraph {
+    Pendiente -> EnProgreso [color=green];
+    EnProgreso -> Terminada [color=green];
+    Pendiente -> Terminada [color=red, style=dashed, label="BLOQUEADO"];
+}
+\`\`\`
+```
+
+**Beneficio:** Validación visual + textual de consistencia.
+
+---
+
+## Patrones Comunes {#sec-patrones-dot}
+
+###### Patrón 1: FSM de Entidad {#def-patron-fsm}
+
+```dot
+digraph EntityFSM {
+    // Estados
+    node [shape=circle];
+    S1; S2; S3;
+    node [shape=doublecircle];
+    Final;
+
+    // Transiciones
+    S1 -> S2 [label="evento1"];
+    S2 -> S3 [label="evento2"];
+    S3 -> Final [label="evento3"];
+    S2 -> S1 [label="revertir"];
+}
+```
+
+Ver [Flujos y Estados](#sec-cat-flujos) para ejemplos completos.
+
+---
+
+###### Patrón 2: Jerarquía de Navegación {#def-patron-jerarquia}
+
+```dot
+digraph SiteMap {
+    rankdir=TB;
+
+    App -> Home;
+    App -> Projects;
+    App -> Settings;
+
+    Projects -> ProjectList;
+    Projects -> ProjectDetail;
+
+    ProjectDetail -> Kanban;
+    ProjectDetail -> Timeline;
+    ProjectDetail -> Settings;
+}
+```
+
+---
+
+###### Patrón 3: Flujo de Usuario {#def-patron-flujo-usuario}
+
+```dot
+digraph CheckoutFlow {
+    Start [shape=Mdiamond, label="Inicio"];
+    End [shape=Msquare, label="Fin"];
+
+    Start -> ViewCart;
+    ViewCart -> EditQuantity;
+    EditQuantity -> ViewCart;
+    ViewCart -> Checkout;
+    Checkout -> PaymentMethod;
+    PaymentMethod -> PaymentProcessing;
+    PaymentProcessing -> Success;
+    PaymentProcessing -> Error;
+    Success -> End;
+    Error -> PaymentMethod [label="retry"];
+    Error -> ViewCart [label="cancel"];
+}
+```
+
+---
+
+## Renderizado y Visualización {#sec-renderizado-dot}
+
+**Opción 1: Quarto (automático)**
+
+Quarto renderiza bloques `{dot}` automáticamente:
+
+```markdown
+\`\`\`{dot}
+//| label: fig-ejemplo
+//| fig-cap: "Diagrama de ejemplo"
+
+digraph { A -> B; }
+\`\`\`
+```
+
+Output: Imagen SVG embebida en HTML.
+
+---
+
+**Opción 2: Graphviz CLI (manual)**
+
+```bash
+# Instalar Graphviz
+sudo apt install graphviz  # Linux
+brew install graphviz      # macOS
+
+# Renderizar
+dot -Tsvg diagram.dot -o diagram.svg
+dot -Tpng diagram.dot -o diagram.png
+```
+
+---
+
+**Opción 3: Online (sin instalación)**
+
+- https://dreampuf.github.io/GraphvizOnline/
+- https://edotor.net/
+
+---
+
+## Ventajas de DOT {#sec-ventajas-dot}
+
+| Ventaja | Descripción |
+|---------|-------------|
+| **Compacto** | Menos líneas que ASCII para grafos |
+| **Automático** | Layouting automático (no calcular posiciones) |
+| **Estandarizado** | Lenguaje conocido, herramientas maduras |
+| **Visual** | Renderizado gráfico (mejor que ASCII para grafos) |
+
+---
+
+## Limitaciones de DOT {#sec-limitaciones-dot}
+
+| Limitación | Mitigación |
+|------------|------------|
+| No muestra detalles de pantalla | Usar ASCII para composición |
+| Require renderizado (no texto puro) | Incluir descripción textual siempre |
+| LLMs pueden fallar en sintaxis DOT | Validar con Graphviz CLI antes de commit |
+| No especifica comportamiento | Complementar con reglas textuales |
+
+---
+
+## Ejemplo Completo: Flujo de Tarea {#def-ejemplo-completo-dot}
+
+```markdown
+# Flujo de Ciclo de Vida de Tarea {#sec-flow-task-lifecycle}
+
+## Estados {#sec-task-states-dot}
+
+- **InActivity:** Planificación, no visible en Kanban
+- **Pendiente:** Insertada, esperando ejecución
+- **En Progreso:** Ejecutándose (WIP)
+- **Terminada:** Completada (final, inmutable)
+- **Cancelada:** Cancelada (final, inmutable)
+
+## Diagrama FSM {#fig-task-fsm-completo}
+
+\`\`\`{dot}
+//| label: fig-task-fsm
+//| fig-cap: "Máquina de estados completa de Tarea"
+
+digraph TaskFSM {
+    rankdir=LR;
+    node [shape=circle, fontsize=10];
+
+    // Estados
+    InActivity [label="In\nActivity"];
+    Pendiente;
+    EnProgreso [label="En\nProgreso"];
+
+    // Estados finales
+    node [shape=doublecircle];
+    Terminada;
+    Cancelada;
+
+    // Transiciones permitidas (verde)
+    edge [color=green, fontsize=9];
+    InActivity -> Pendiente [label="auto:\ninsert"];
+    Pendiente -> EnProgreso [label="manual:\ndrag/click"];
+    EnProgreso -> Pendiente [label="manual:\nif WIP>min"];
+    EnProgreso -> Terminada [label="manual\nOR\nauto:TTL"];
+    EnProgreso -> Cancelada [label="manual\nOR\nauto:TTL"];
+
+    // Transiciones bloqueadas (rojo, punteado)
+    edge [color=red, style=dashed];
+    Terminada -> Pendiente [label="BLOQUEADO"];
+    Cancelada -> Pendiente [label="BLOQUEADO"];
+    Pendiente -> Terminada [label="BLOQUEADO\n(debe pasar\npor EnProgreso)"];
+}
+\`\`\`
+
+## Reglas de Transición {#sec-task-transition-rules-dot}
+
+**Permitidas:**
+
+Ver aristas verdes en [diagrama](#fig-task-fsm).
+
+**Bloqueadas:**
+
+- `Terminada → *` : Estados finales son inmutables
+- `Cancelada → *` : Estados finales son inmutables
+- `Pendiente → Terminada` : Debe pasar por "En Progreso"
+
+**Validación:** Ver [Preservación de Seguridad](#inv-preservacion-seguridad) en compilación.
+```
+
+---
+
+**Siguiente:** [Artefactos y Repositorio](#sec-artefactos) - Estructura de archivos en Git.

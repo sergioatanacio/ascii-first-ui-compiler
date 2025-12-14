@@ -1,0 +1,58 @@
+# Catálogo de Componentes {#sec-catalogo-intro}
+
+Este catálogo especifica componentes reutilizables del sistema de diseño ASCII-First.
+
+---
+
+## Organización del Catálogo {#sec-org-catalogo}
+
+**Orden por importancia (del sistema):**
+
+1. [Flujos y Estados](#sec-cat-flujos) 🔥🔥🔥 **LO MÁS IMPORTANTE**
+2. [Navegación](#sec-cat-navegacion)
+3. [Controles](#sec-cat-controles)
+4. [Contenedores](#sec-cat-contenedores)
+5. [Datos](#sec-cat-datos)
+6. [Mensajes](#sec-cat-mensajes)
+7. [Patrones de Pantalla](#sec-cat-patrones)
+
+---
+
+## Convención de Uso {#sec-convencion-uso}
+
+Cada componente tiene:
+
+1. **ID estable:** `{#def-nombre-componente}`
+2. **ASCII multilínea:** Representación visual
+3. **Estados** (si aplica): Lista de estados posibles
+4. **Eventos** (si aplica): Eventos que dispara/escucha
+5. **Reglas** (si aplica): Validaciones, restricciones
+
+**Forma de uso en pantallas:**
+
+```markdown
+## Pantalla Ejemplo {#sec-ejemplo}
+
+\`\`\`plaintext
+[Componente](#def-componente)
+\`\`\`
+```
+
+---
+
+## Nota Metodológica {#sec-nota-metodologica}
+
+**Lo más importante NO son las pantallas bonitas.**
+
+**Lo más importante son:**
+
+- **Flujos de usuario:** ¿Cómo navega el usuario?
+- **Estados:** ¿Qué estados puede tener cada cosa?
+- **Transiciones:** ¿Qué cambios de estado son válidos?
+- **Interactividad:** ¿Qué eventos disparan qué acciones?
+
+Por eso el catálogo comienza con [Flujos y Estados](#sec-cat-flujos).
+
+---
+
+**Siguiente:** [Flujos y Estados](#sec-cat-flujos) - Especificación de máquinas de estados, transiciones y flujos de usuario.

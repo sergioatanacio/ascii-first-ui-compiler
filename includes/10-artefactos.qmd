@@ -1,0 +1,423 @@
+# Artefactos y Repositorio {#sec-artefactos}
+
+Esta sección describe la estructura de archivos y carpetas en el repositorio Git.
+
+Ver [versión compacta](#def-repo-structure) para resumen.
+
+---
+
+## Estructura Recomendada {#sec-estructura-recomendada}
+
+```
+proyecto/
+├── index.qmd                    # Agregador principal
+├── _quarto.yml                  # Configuración Quarto
+├── README.md                    # Documentación del proyecto
+├── .gitignore                   # Ignorar docs/, .quarto/, etc.
+│
+├── screens/                     # Pantallas (una por archivo)
+│   ├── login.qmd
+│   ├── dashboard.qmd
+│   ├── kanban.qmd
+│   ├── project-detail.qmd
+│   └── ...
+│
+├── includes/                    # Componentes y reglas compartidas
+│   ├── defs.qmd                 # Definiciones reutilizables
+│   ├── flows.qmd                # Flujos y estados (CRÍTICO)
+│   ├── rules.qmd                # Reglas de negocio globales
+│   └── navigation.qmd           # Grafo de navegación (DOT)
+│
+├── docs/                        # Compilado (GitHub Pages)
+│   ├── index.html               # HTML generado
+│   ├── app.js
+│   ├── custom.css
+│   └── ...
+│
+└── .github/
+    └── workflows/
+        └── deploy.yml           # GitHub Actions para deploy
+```
+
+---
+
+## Archivos Clave {#sec-archivos-clave}
+
+###### index.qmd {#def-file-index}
+
+**Propósito:** Agregador que incluye todas las pantallas y componentes.
+
+**Estructura:**
+
+```markdown
+---
+title: "Sistema de Gestión de Proyectos"
+format:
+  html:
+    toc: true
+---
+
+# Pantallas
+
+{{< include screens/login.qmd >}}
+{{< include screens/dashboard.qmd >}}
+{{< include screens/kanban.qmd >}}
+
+# Componentes Reutilizables
+
+{{< include includes/defs.qmd >}}
+
+# Flujos y Estados
+
+{{< include includes/flows.qmd >}}
+
+# Reglas Globales
+
+{{< include includes/rules.qmd >}}
+```
+
+---
+
+###### _quarto.yml {#def-file-quarto-config}
+
+**Propósito:** Configuración de renderizado y GitHub Pages.
+
+**Ejemplo:**
+
+```yaml
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Sistema Kanban"
+  navbar:
+    left:
+      - text: "Pantallas"
+        menu:
+          - text: "Login"
+            href: "#sec-login"
+          - text: "Dashboard"
+            href: "#sec-dashboard"
+          - text: "Kanban"
+            href: "#sec-kanban"
+      - text: "Flujos"
+        href: "#sec-flows"
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    code-fold: false
+
+lang: es
+```
+
+---
+
+###### .gitignore {#def-file-gitignore}
+
+**Propósito:** Ignorar archivos generados.
+
+```gitignore
+# Quarto outputs
+/.quarto/
+/_site/
+/docs/  # Solo si no usas GitHub Pages desde docs/
+
+# Si usas docs/ para GitHub Pages, NO ignorar
+# En ese caso, commitear docs/ explícitamente
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+*.swp
+```
+
+**Nota:** Si usas GitHub Pages desde `docs/`, NO ignorar esa carpeta.
+
+---
+
+## Convenciones de Nomenclatura {#sec-nomenclatura}
+
+###### Archivos de Pantallas {#def-nombre-pantallas}
+
+```
+screens/login.qmd
+screens/dashboard.qmd
+screens/project-list.qmd
+screens/kanban.qmd
+```
+
+**Patrón:** `screens/{nombre-pantalla}.qmd` (kebab-case)
+
+**ID de pantalla:** `{#sec-{nombre-pantalla}}`
+
+---
+
+###### Archivos de Componentes {#def-nombre-componentes}
+
+```
+includes/defs.qmd           # Todos los componentes reutilizables
+```
+
+O si hay muchos:
+
+```
+includes/defs/
+  ├── navigation.qmd        # Sidebar, Topbar, Breadcrumb
+  ├── modals.qmd            # Todos los modales
+  ├── cards.qmd             # Variantes de cards
+  └── forms.qmd             # Formularios
+```
+
+---
+
+###### IDs de Definiciones {#def-convenciones-ids}
+
+**Patrón:**
+
+```markdown
+###### {Nombre Descriptivo} {#def-{nombre-kebab-case}}
+```
+
+**Ejemplos:**
+
+```markdown
+###### Sidebar {#def-sidebar}
+###### Modal Cancelar Tarea {#def-modal-cancelar-tarea}
+###### Card Proyecto {#def-card-proyecto}
+###### Botón Primario {#def-btn-primary}
+```
+
+**Prefijos:**
+- `def-` : Definiciones de componentes
+- `sec-` : Secciones/pantallas
+- `inv-` : Invariantes/reglas
+- `fig-` : Figuras/diagramas
+
+---
+
+## Workflow con Git {#sec-workflow-git}
+
+###### Inicializar Repositorio {#def-git-init}
+
+```bash
+cd proyecto/
+git init
+git add .
+git commit -m "Initial commit: Sistema de diseño ASCII-first"
+```
+
+---
+
+###### Estructura de Branches {#def-git-branches}
+
+**Recomendación:** Git Flow simplificado
+
+```
+main                # Producción (GitHub Pages)
+└── develop         # Desarrollo
+    ├── feature/nuevo-flujo-pago
+    ├── feature/modal-confirmacion
+    └── fix/validacion-formulario
+```
+
+---
+
+###### Commit Messages {#def-git-commits}
+
+**Patrón:**
+
+```
+{tipo}: {descripción corta}
+
+{descripción larga opcional}
+
+{referencias a issues/PRs}
+```
+
+**Tipos:**
+- `feat`: Nueva pantalla o flujo
+- `update`: Modificación de pantalla existente
+- `fix`: Corrección de error en especificación
+- `refactor`: Extracción de componentes a defs
+- `docs`: Documentación (README, etc.)
+- `chore`: Configuración, build, etc.
+
+**Ejemplos:**
+
+```
+feat: Add checkout flow with payment states
+
+- Define payment states: cart_review, payment_method, payment_processing, success, error
+- Add transitions and validation rules
+- Create Modal Payment Error component
+
+Closes #42
+```
+
+```
+refactor: Extract Modal Cancelar to defs.qmd
+
+Modal was duplicated across 3 screens. Now defined once in includes/defs.qmd and referenced.
+```
+
+---
+
+## Renderizado y Publicación {#sec-renderizado-publicacion}
+
+###### Renderizar Localmente {#def-render-local}
+
+```bash
+# Renderizar a HTML
+quarto render index.qmd
+
+# Output en docs/index.html
+
+# Ver localmente
+python -m http.server 8000 --directory docs
+# Abrir http://localhost:8000
+```
+
+---
+
+###### Publicar en GitHub Pages {#def-github-pages}
+
+**Opción 1: Manual**
+
+```bash
+# 1. Configurar GitHub Pages en Settings > Pages
+#    Source: Deploy from branch
+#    Branch: main, folder: /docs
+
+# 2. Renderizar
+quarto render
+
+# 3. Commit y push
+git add docs/
+git commit -m "docs: Update rendered HTML"
+git push origin main
+
+# 4. GitHub Pages publica automáticamente en:
+#    https://{usuario}.github.io/{repo}/
+```
+
+---
+
+**Opción 2: GitHub Actions (automático)**
+
+**.github/workflows/deploy.yml:**
+
+```yaml
+name: Deploy Quarto to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render Quarto
+        run: quarto render
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+```
+
+**Ventaja:** Cada push a `main` renderiza y publica automáticamente.
+
+---
+
+## Colaboración {#sec-colaboracion}
+
+###### Pull Request Workflow {#def-pr-workflow}
+
+```
+1. Crear feature branch
+   git checkout -b feature/nuevo-modal
+
+2. Diseñar en VS Code (ASCII puro o con refs)
+
+3. Commit localmente
+   git add screens/kanban.qmd includes/defs.qmd
+   git commit -m "feat: Add Modal Confirmar Eliminación"
+
+4. Push
+   git push origin feature/nuevo-modal
+
+5. Abrir PR en GitHub
+
+6. Code Review:
+   - Reviewer ve diff de .qmd (legible)
+   - Verifica comportamiento, estados, transiciones
+   - Aprueba o solicita cambios
+
+7. Merge a main
+
+8. GitHub Actions renderiza y publica
+```
+
+---
+
+###### Code Review Checklist {#def-code-review-checklist}
+
+**Comportamiento:**
+- [ ] Estados explícitos y completos
+- [ ] Transiciones permitidas y bloqueadas documentadas
+- [ ] Eventos mapeados a acciones
+
+**Referencias:**
+- [ ] Todas las refs resuelven (no hay rotas)
+- [ ] Componentes multilínea definidos una vez
+- [ ] IDs semánticos (no genéricos)
+
+**Consistencia:**
+- [ ] Reglas en texto coinciden con diagrama DOT (si aplica)
+- [ ] Nomenclatura consistente (kebab-case)
+
+**Completitud:**
+- [ ] Microcopy presente (placeholders, mensajes de error)
+- [ ] Validaciones documentadas
+
+---
+
+## Backup y Versionado {#sec-backup}
+
+**Git = Sistema de backup:**
+
+- Historial completo en `.git`
+- Remoto en GitHub (redundancia)
+- Tags para releases:
+
+```bash
+git tag -a v1.0.0 -m "Release 1.0: MVP Kanban"
+git push origin v1.0.0
+```
+
+**Ventaja sobre herramientas visuales (Figma):**
+
+| Aspecto | Figma | Git |
+|---------|-------|-----|
+| Versionado | Automático opaco | Explícito, diffeable |
+| Rollback | Limitado | Total (cualquier commit) |
+| Branching | No | Sí |
+| Merge conflicts | No aplica | Manejable (texto) |
+
+---
+
+**Siguiente:** [Limitaciones](#sec-limitaciones) - Restricciones explícitas del sistema.

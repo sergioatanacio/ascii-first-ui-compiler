@@ -1,0 +1,230 @@
+# Patrones de Pantalla {#sec-cat-patrones}
+
+Patrones de composición completa de pantallas.
+
+---
+
+## Patrón: Pantalla con Sidebar + Topbar {#def-patron-sidebar-topbar}
+
+```markdown
+## Pantalla {Nombre} {#sec-{nombre}}
+
+**Estados:** {lista de estados}
+
+**Eventos:** {tabla de eventos}
+
+**Estructura:**
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+
+[Topbar](#def-topbar)
+
+Contenido principal:
+  {componentes específicos}
+
+Acciones:
+  {modales, menús}
+\`\`\`
+
+**Reglas:** Ver [sección de reglas](#sec-{nombre}-rules)
+```
+
+---
+
+## Ejemplo Completo: Pantalla Kanban {#sec-pantalla-kanban-ejemplo}
+
+```markdown
+## Pantalla Kanban {#sec-kanban}
+
+**Propósito:** Visualizar y gestionar tareas por estado.
+
+**Estados de pantalla:**
+- view: Visualización normal
+- filtering: Aplicando filtros
+- dragging: Arrastrando card
+- modal_detail_open: Modal de detalle abierto
+- modal_cancel_open: Modal de cancelar abierto
+
+**Transiciones de tarea:** Ver [Transiciones de Tarea](#sec-task-transitions)
+
+**Eventos:**
+
+| Evento | Trigger | Acción |
+|--------|---------|--------|
+| drag_start | Usuario arrastra card | Capturar estado actual, iniciar drag |
+| drag_over | Card sobre lane | Validar transición |
+| drop | Usuario suelta card | Aplicar transición si válida |
+| click_task | Click en card | Abrir [Modal Detalle](#def-modal-detalle) |
+| click_cancel | Click en [Cancelar] | Abrir [Modal Cancelar](#def-modal-cancelar) |
+| filter_change | Cambio en dropdown | Filtrar contenido |
+
+**Estructura:**
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+
+[Topbar](#def-topbar)
+
+Filtros:
+  [SEARCH:Buscar tarea...] [DD:Actividad v] [DD:Estado v]
+
+Kanban por Actividad:
+  Actividad: "Operación diaria" <TAG:■ Azul> | WIP=3 | Next=10:45
+
+  [Lane Pendiente](#def-lane)
+    [Card Tarea](#def-card-tarea) #45
+    [Card Tarea](#def-card-tarea) #46
+
+  [Lane En Progreso](#def-lane)
+    [Card Tarea](#def-card-tarea) #42
+    [Card Tarea](#def-card-tarea) #43
+
+  [Lane Terminada](#def-lane)
+    [Card Tarea](#def-card-tarea) #40
+
+  [Lane Cancelada](#def-lane)
+    (vacío)
+
+Mensajes:
+  {ALERT:warning No hay tareas elegibles para insert}
+  {TOAST:success Se insertó 1 tarea}
+\`\`\`
+
+**Acciones disponibles:**
+- [Modal Detalle Tarea](#def-modal-detalle)
+- [Modal Cancelar Tarea](#def-modal-cancelar)
+
+**Reglas:**
+- Drag & drop validado por [Transiciones Permitidas](#sec-task-transitions)
+- Solo tareas "En Progreso" pueden cancelarse manualmente
+- Ver [Reglas de Kanban](#sec-kanban-rules)
+```
+
+---
+
+## Patrón: Formulario en Modal {#def-patron-form-modal}
+
+```markdown
+###### Modal {Nombre} {#def-modal-{nombre}}
+
+\`\`\`plaintext
++--------------------------------------------------+
+| MODAL: {Título}                                   |
++--------------------------------------------------+
+| Campo1*: [IN: ___________________________]       |
+| Campo2*: [DD: Opción v]                          |
+| Campo3:  ( ) Opt1  (•) Opt2                      |
++--------------------------------------------------+
+| [BTN:{Acción}]   [BTN:Cancelar]                  |
++--------------------------------------------------+
+\`\`\`
+
+**Estados:** open, closed
+
+**Eventos:**
+- submit → validar, ejecutar acción si válido, cerrar
+- cancel/escape → cerrar sin ejecutar
+
+**Validaciones:**
+- Campo1 es obligatorio
+- {otras validaciones}
+```
+
+---
+
+## Patrón: Lista con Acciones {#def-patron-lista-acciones}
+
+```markdown
+## Pantalla {Nombre Lista} {#sec-{nombre}}
+
+\`\`\`plaintext
+[Topbar](#def-topbar)
+
+Acciones:
+  [BTN:Crear Nuevo]  [DD:Filtrar v]
+
+Lista:
+  | Nombre | Estado | Acciones |
+  |--------|--------|----------|
+  | Item 1 | <TAG:Activo> | [BTN:Ver] [BTN:Editar] [BTN!:Eliminar] |
+  | Item 2 | <TAG:Inactivo> | [BTN:Ver] [BTN:Editar] [BTN!:Eliminar] |
+
+[Paginación](#def-paginacion)
+\`\`\`
+
+**Eventos:**
+- click Crear → abrir [Modal Crear](#def-modal-crear)
+- click Ver → navegar a detalle
+- click Editar → abrir [Modal Editar](#def-modal-editar)
+- click Eliminar → confirmar → eliminar
+```
+
+---
+
+## Patrón: Dashboard con Cards {#def-patron-dashboard}
+
+```markdown
+## Pantalla Dashboard {#sec-dashboard}
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+[Topbar](#def-topbar)
+
+Resumen:
+  {TABS: Todos | Personales(*) | Trabajo}
+
+Grid de Proyectos:
+  [Card Proyecto](#def-card-proyecto) #1: "App Móvil"
+    <TAG:■ Azul> <TAG:3 tareas>
+    [BTN:Abrir] [BTN:Editar]
+
+  [Card Proyecto](#def-card-proyecto) #2: "Backend API"
+    <TAG:■ Verde> <TAG:0 tareas>
+    [BTN:Abrir] [BTN:Editar]
+
+  [Card Proyecto](#def-card-proyecto) #3: "Website"
+    <TAG:■ Rojo> <TAG:5 tareas>
+    [BTN:Abrir] [BTN:Editar]
+
+Acciones:
+  [BTN:+ Crear Proyecto]
+\`\`\`
+```
+
+---
+
+## Patrón: Detalle con Tabs {#def-patron-detalle-tabs}
+
+```markdown
+## Pantalla {Nombre} Detalle {#sec-{nombre}-detail}
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+[Topbar](#def-topbar)
+
+Header:
+  {Título del item}
+  <TAG:Estado Actual>
+  [BTN:Editar] [BTN!:Eliminar]
+
+{TABS: Resumen | Actividad | Configuración}
+
+Contenido según tab seleccionado:
+  (Tab Resumen)
+  - Información general
+  - Métricas
+
+  (Tab Actividad)
+  - [Feed de eventos](#def-feed)
+
+  (Tab Configuración)
+  - Formulario de configuración
+\`\`\`
+```
+
+---
+
+**Fin del Catálogo.**
+
+**Regresar a:** [Introducción](#sec-intro) | [Sistema Compacto](#sec-sistema-compacto) | [Flujos y Estados](#sec-cat-flujos)

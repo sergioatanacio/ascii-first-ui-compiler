@@ -1,0 +1,431 @@
+# Flujos y Estados (LO MÁS IMPORTANTE) {#sec-cat-flujos}
+
+Esta sección especifica estados, transiciones, eventos y flujos de usuario. **Es la parte más crítica del sistema de diseño.**
+
+---
+
+## Por Qué Es Lo Más Importante {#sec-por-que-importante-flujos}
+
+**Prioridad de diseño:**
+
+```
+🔥🔥🔥 Flujos de usuario + Estados + Transiciones
+🔥🔥   Comportamiento + Eventos + Reglas
+🔥     Componentes semánticos
+       Presentación visual (delegable)
+```
+
+**Razones:**
+
+1. **Prototipos visuales son frágiles:** Cambiar un flujo requiere rehacer pantallas
+2. **La semántica no es visual:** Estados y transiciones no se expresan bien en Figma
+3. **El comportamiento es el contrato:** Lo que el sistema HACE > cómo se VE
+4. **La estética es delegable:** Bootstrap provee defaults; el comportamiento NO
+
+Ver [principio de comportamiento](#inv-comportamiento-primero).
+
+---
+
+## Patrón: Especificación de Estados {#def-patron-estados}
+
+**Template:**
+
+```markdown
+## Estados de {Entidad} {#sec-{entidad}-states}
+
+**Lista completa:**
+- Estado1: Descripción
+- Estado2: Descripción
+- ...
+- EstadoN: Descripción
+
+**Estados iniciales:** Estado1
+**Estados finales:** EstadoN (inmutables)
+
+**Diagrama FSM:** Ver [figura](#fig-{entidad}-fsm)
+```
+
+---
+
+## Patrón: Especificación de Transiciones {#def-patron-transiciones}
+
+**Template:**
+
+```markdown
+## Transiciones de {Entidad} {#sec-{entidad}-transitions}
+
+**Permitidas:**
+
+\`\`\`plaintext
+A → B (trigger: manual/auto, condición)
+B → C (trigger: evento, condición)
+\`\`\`
+
+**Bloqueadas:**
+
+\`\`\`plaintext
+X → Y (razón: estado final inmutable)
+Z → W (razón: debe pasar por intermedio)
+\`\`\`
+
+**Validación:** [Regla de Validación](#inv-{entidad}-transition-validation)
+```
+
+---
+
+## Ejemplo Completo: Estados de Tarea {#sec-ejemplo-estados-tarea}
+
+###### Estados de Tarea {#sec-task-states}
+
+**Lista completa:**
+
+- **InActivity:** Tarea en planificación, no visible en Kanban
+- **Pendiente:** Insertada automáticamente, esperando ejecución
+- **En Progreso:** Actualmente ejecutándose (WIP)
+- **Terminada:** Completada exitosamente (estado final, inmutable)
+- **Cancelada:** Cancelada manual o automáticamente (estado final, inmutable)
+
+**Estado inicial:** InActivity
+
+**Estados finales:** Terminada, Cancelada (inmutables)
+
+**Representación visual:** Ver [Diagrama FSM](#fig-task-fsm)
+
+---
+
+###### Transiciones de Tarea {#sec-task-transitions}
+
+**Permitidas:**
+
+```plaintext
+InActivity → Pendiente
+  Trigger: Auto (insert en intervalo configurado)
+  Condición: Intervalo transcurrido
+
+Pendiente → En Progreso
+  Trigger: Manual (drag/drop o click)
+  Condición: Ninguna
+
+En Progreso → Pendiente
+  Trigger: Manual (drag/drop)
+  Condición: WIP actual > min_wip
+
+En Progreso → Terminada
+  Trigger: Manual (click) OR Auto (TTL expira)
+  Condición: Ninguna
+
+En Progreso → Cancelada
+  Trigger: Manual (modal) OR Auto (TTL expira)
+  Condición: Si manual, motivo es obligatorio
+```
+
+**Bloqueadas:**
+
+```plaintext
+Terminada → *
+  Razón: Estado final inmutable
+
+Cancelada → *
+  Razón: Estado final inmutable
+
+Pendiente → Terminada
+  Razón: Debe pasar por "En Progreso"
+
+InActivity → En Progreso
+  Razón: Debe pasar por "Pendiente"
+
+En Progreso → Pendiente (si WIP ≤ min_wip)
+  Razón: Violaría restricción de WIP mínimo
+```
+
+**Validación:** Ver [Regla de Validación de Transiciones](#inv-transition-validation)
+
+---
+
+###### Diagrama FSM de Tarea {#fig-task-fsm}
+
+```{dot}
+//| label: fig-task-fsm
+//| fig-cap: "Máquina de estados de Tarea"
+
+digraph TaskFSM {
+    rankdir=LR;
+    node [shape=circle, fontsize=10];
+
+    // Estados
+    InActivity [label="In\nActivity"];
+    Pendiente;
+    EnProgreso [label="En\nProgreso"];
+
+    // Estados finales
+    node [shape=doublecircle];
+    Terminada;
+    Cancelada;
+
+    // Transiciones permitidas (verde)
+    edge [color=green, fontsize=8];
+    InActivity -> Pendiente [label="auto:\ninsert"];
+    Pendiente -> EnProgreso [label="manual:\ndrag/click"];
+    EnProgreso -> Pendiente [label="manual:\nif WIP>min"];
+    EnProgreso -> Terminada [label="manual\nOR\nauto:TTL"];
+    EnProgreso -> Cancelada [label="manual\nOR\nauto:TTL"];
+
+    // Transiciones bloqueadas (rojo, punteado)
+    edge [color=red, style=dashed];
+    Pendiente -> Terminada [label="BLOQUEADO"];
+    Terminada -> Pendiente [label="BLOQUEADO"];
+    Cancelada -> Pendiente [label="BLOQUEADO"];
+}
+```
+
+---
+
+## Ejemplo: Flujo de Checkout {#sec-flujo-checkout}
+
+###### Estados de Checkout {#sec-checkout-states}
+
+- **cart_review:** Revisando carrito
+- **payment_method:** Seleccionando método de pago
+- **payment_processing:** Procesando pago
+- **payment_success:** Pago exitoso
+- **payment_error:** Error en pago
+
+**Estado inicial:** cart_review
+
+**Estados finales:** payment_success
+
+---
+
+###### Transiciones de Checkout {#sec-checkout-transitions}
+
+**Permitidas:**
+
+```plaintext
+cart_review → payment_method
+  Trigger: Click "Proceder al pago"
+  Condición: Carrito no vacío
+
+payment_method → payment_processing
+  Trigger: Click "Confirmar pago"
+  Condición: Método seleccionado
+
+payment_processing → payment_success
+  Trigger: Auto (respuesta exitosa del gateway)
+
+payment_processing → payment_error
+  Trigger: Auto (respuesta fallida del gateway)
+
+payment_error → payment_method
+  Trigger: Click "Reintentar"
+
+payment_error → cart_review
+  Trigger: Click "Volver al carrito"
+```
+
+**Bloqueadas:**
+
+```plaintext
+cart_review → payment_processing
+  Razón: Debe pasar por payment_method
+
+payment_success → *
+  Razón: Estado final
+```
+
+---
+
+###### Diagrama de Flujo de Checkout {#fig-checkout-flow}
+
+```{dot}
+//| label: fig-checkout-flow
+//| fig-cap: "Flujo de Checkout"
+
+digraph CheckoutFlow {
+    rankdir=TB;
+    node [shape=box];
+
+    Start [shape=Mdiamond, label="Inicio"];
+
+    cart_review [label="Revisar\nCarrito"];
+    payment_method [label="Método de\nPago"];
+    payment_processing [label="Procesando\nPago"];
+    payment_success [label="Éxito", shape=doublecircle];
+    payment_error [label="Error"];
+
+    Start -> cart_review;
+    cart_review -> payment_method [label="proceder"];
+    payment_method -> payment_processing [label="confirmar"];
+    payment_processing -> payment_success [label="ok"];
+    payment_processing -> payment_error [label="fail"];
+    payment_error -> payment_method [label="retry"];
+    payment_error -> cart_review [label="cancel"];
+}
+```
+
+---
+
+## Patrón: Eventos y Acciones {#def-patron-eventos}
+
+**Template:**
+
+```markdown
+## Eventos de {Componente} {#sec-{componente}-events}
+
+| Evento | Trigger | Acción |
+|--------|---------|--------|
+| evento1 | user click | Abrir [Modal](#def-modal) |
+| evento2 | drag_start | Iniciar arrastre |
+| evento3 | drop | Validar transición, aplicar si válida |
+```
+
+**Ejemplo:**
+
+###### Eventos de Card Tarea {#sec-card-tarea-events}
+
+| Evento | Trigger | Acción |
+|--------|---------|--------|
+| click | User click en card | Abrir [Modal Detalle](#def-modal-detalle) |
+| click_cancel | User click en botón cancelar | Abrir [Modal Cancelar](#def-modal-cancelar) |
+| drag_start | User inicia drag | Capturar estado actual, iniciar drag |
+| drag_end | User suelta card | Aplicar transición si es válida |
+
+---
+
+## Patrón: Flujo de Usuario Multi-Pantalla {#def-patron-flujo-multipantalla}
+
+**Template:**
+
+```markdown
+## Flujo: {Nombre del Flujo} {#sec-flow-{nombre}}
+
+**Objetivo:** Descripción
+
+**Pantallas involucradas:**
+- [Pantalla 1](#sec-pantalla-1)
+- [Pantalla 2](#sec-pantalla-2)
+
+**Pasos:**
+
+1. Usuario en [Pantalla 1](#sec-pantalla-1)
+2. Acción: {evento}
+3. Navega a [Pantalla 2](#sec-pantalla-2)
+4. ...
+5. Resultado final: {outcome}
+
+**Diagrama:** Ver [figura](#fig-flow-{nombre})
+```
+
+**Ejemplo:**
+
+###### Flujo: Crear y Asignar Tarea {#sec-flow-crear-asignar-tarea}
+
+**Objetivo:** Crear una nueva tarea y asignarla a una actividad.
+
+**Pantallas involucradas:**
+- [Dashboard](#sec-dashboard)
+- [Crear Tarea (Modal)](#def-modal-crear-tarea)
+- [Kanban](#sec-kanban)
+
+**Pasos:**
+
+1. Usuario en [Dashboard](#sec-dashboard)
+2. Click en botón "Nueva Tarea"
+3. Abre [Modal Crear Tarea](#def-modal-crear-tarea)
+4. Usuario completa formulario (nombre, actividad, etc.)
+5. Click "Crear"
+6. Validación: [Regla de Validación de Tarea](#inv-tarea-validation)
+7. Si válido: Crear tarea en estado "InActivity"
+8. Cerrar modal
+9. (Opcional) Navegar a [Kanban](#sec-kanban) de la actividad
+
+**Diagrama:**
+
+```{dot}
+//| label: fig-flow-crear-tarea
+//| fig-cap: "Flujo de Creación de Tarea"
+
+digraph CreateTaskFlow {
+    rankdir=TB;
+    node [shape=box];
+
+    dashboard [label="Dashboard"];
+    modal [label="Modal\nCrear Tarea"];
+    validate [label="Validar", shape=diamond];
+    success [label="Tarea Creada\nEstado: InActivity"];
+    error [label="Mostrar Error"];
+    kanban [label="Kanban\n(opcional)"];
+
+    dashboard -> modal [label="click\nNueva Tarea"];
+    modal -> validate [label="submit"];
+    validate -> success [label="válido"];
+    validate -> error [label="inválido"];
+    error -> modal [label="corregir"];
+    success -> kanban [label="navegar"];
+    success -> dashboard [label="quedar"];
+}
+```
+
+---
+
+## Reglas de Validación de Flujos {#sec-reglas-validacion-flujos}
+
+###### Regla: Validación de Transiciones {#inv-transition-validation}
+
+**Enunciado:**
+
+Antes de aplicar cualquier transición de estado, DEBE validarse contra [Transiciones Permitidas](#sec-task-transitions).
+
+**Pseudocódigo:**
+
+```
+function validarTransicion(entidad, estadoActual, nuevoEstado):
+    if (estadoActual, nuevoEstado) in TRANSICIONES_PERMITIDAS:
+        return OK
+    else:
+        mostrar [Alert Error](#def-alert-error): "Transición no permitida"
+        return BLOCKED
+```
+
+**Implementación en compilación:** Ver [preservación de seguridad](#inv-preservacion-seguridad).
+
+---
+
+###### Regla: Estados Finales Inmutables {#inv-final-states-immutable}
+
+**Enunciado:**
+
+Estados marcados como "finales" (ej: Terminada, Cancelada) NO pueden transicionar a ningún otro estado.
+
+**Formalización:**
+
+```
+∀ estado_final ∈ ESTADOS_FINALES.
+  ∀ otro_estado.
+    (estado_final, otro_estado) ∉ TRANSICIONES_PERMITIDAS
+```
+
+---
+
+## Herramientas de Documentación de Flujos {#sec-herramientas-flujos}
+
+**Texto explícito:** Listar estados y transiciones (ver plantillas arriba)
+
+**Graphviz DOT:** Diagramas FSM y flujos (ver [sección de DOT](#sec-dot))
+
+**Tablas:** Matrices de transición
+
+**Ejemplo de matriz:**
+
+| Desde ↓ / Hacia → | InActivity | Pendiente | En Progreso | Terminada | Cancelada |
+|-------------------|------------|-----------|-------------|-----------|-----------|
+| **InActivity**    | -          | ✅        | ❌          | ❌        | ❌        |
+| **Pendiente**     | ❌         | -         | ✅          | ❌        | ❌        |
+| **En Progreso**   | ❌         | ✅*       | -           | ✅        | ✅        |
+| **Terminada**     | ❌         | ❌        | ❌          | -         | ❌        |
+| **Cancelada**     | ❌         | ❌        | ❌          | ❌        | -         |
+
+\* Solo si WIP > min_wip
+
+---
+
+**Siguiente:** [Navegación](#sec-cat-navegacion) - Sidebar, Topbar, Breadcrumb, menús.

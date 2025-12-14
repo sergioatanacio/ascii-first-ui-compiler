@@ -1,0 +1,398 @@
+# Referencias Cruzadas: Mecanismo de Desfragilización {#sec-crossrefs}
+
+Esta sección detalla el mecanismo técnico de referencias cruzadas como solución al problema de ASCII multilínea en LLMs.
+
+Ver [problema de multilínea](#sec-problema-multilinea) y [versión compacta](#def-sistema-refs).
+
+---
+
+## El Problema Técnico {#sec-problema-tecnico-refs}
+
+**Observación empírica:** LLMs fallan sistemáticamente con ASCII multilínea.
+
+**Casos de fallo:**
+
+```plaintext
+# Humano diseña (correcto):
++---------------------------+
+| Modal: Cancelar Tarea     |
++---------------------------+
+
+# LLM reproduce intento #1:
++---------------------------+
+| Modal: Cancelar Tarea    |   ← Falta espacio
++--------------------------+    ← Ancho diferente
+
+# LLM reproduce intento #2:
++----------------------------+  ← Ancho aumentado
+| Modal: Cancelar Tarea      |  ← Espacios extra
++----------------------------+
+
+# LLM reproduce intento #3:
++---------------------------+
+|Modal: Cancelar Tarea      |  ← Falta espacio inicial
++---------------------------+
+```
+
+**Tasa de error observada:** ~40-60% en componentes multilínea de >5 líneas (empírico, varía por modelo).
+
+---
+
+## La Solución: Definir Una Vez, Referenciar Muchas {#sec-solucion-una-vez}
+
+**Principio:**
+
+1. **Componente multilínea se define UNA sola vez** (fuente canónica)
+2. **Invocaciones son de una línea** (referencias)
+3. **LLM solo maneja referencias** (robusto, texto simple)
+
+**Sintaxis:**
+
+```markdown
+# Definir (humano en VS Code, una vez):
+###### Modal Cancelar Tarea {#def-modal-cancelar}
+
+\`\`\`plaintext
++---------------------------+
+| Modal: Cancelar Tarea     |
++---------------------------+
+| Motivo: [DD: Manual v]    |
+| Nota:   [IN: _________]   |
++---------------------------+
+| [BTN!:Cancelar] [BTN:Cerrar] |
++---------------------------+
+\`\`\`
+
+# Invocar (LLM o humano, muchas veces):
+Acciones: [Modal Cancelar Tarea](#def-modal-cancelar)
+```
+
+**Beneficios:**
+
+| Aspecto | Sin referencias | Con referencias |
+|---------|----------------|-----------------|
+| Edición | Cambiar N copias | Cambiar 1 definición |
+| Consistencia | N versiones divergentes | 1 versión canónica |
+| Robustez LLM | 40-60% error en multilínea | <5% error en refs |
+| Legibilidad | ASCII visible pero repetido | ASCII una vez + refs clickeables |
+| Trazabilidad Git | Diff confuso (múltiples copias) | Diff claro (refs cambian) |
+
+---
+
+## Sintaxis de Referencias Cruzadas {#sec-sintaxis-refs}
+
+**Basado en Markdown estándar** (no requiere extensiones Quarto específicas).
+
+###### Definir un Componente {#def-sintaxis-def}
+
+```markdown
+###### Nombre del Componente {#def-identificador-kebab-case}
+
+Descripción (opcional)
+
+\`\`\`plaintext
+ASCII del componente (multilínea permitido aquí)
+\`\`\`
+
+**Estados:** (opcional)
+**Eventos:** (opcional)
+**Reglas:** (opcional)
+```
+
+**Convenciones de ID:**
+
+- Prefijo `def-` para definiciones reutilizables
+- Prefijo `sec-` para secciones/pantallas
+- Prefijo `inv-` para invariantes/reglas
+- Prefijo `fig-` para figuras/diagramas
+- Kebab-case (minúsculas, guiones)
+
+**Ejemplos válidos:**
+
+```markdown
+###### Sidebar {#def-sidebar}
+###### Pantalla Kanban {#sec-kanban}
+###### Regla: Motivo Obligatorio {#inv-motivo-obligatorio}
+###### Diagrama FSM de Tarea {#fig-task-fsm}
+```
+
+---
+
+###### Invocar un Componente {#def-sintaxis-invoke}
+
+**Forma clickeable (fuera de bloques de código):**
+
+```markdown
+El usuario puede usar [Sidebar](#def-sidebar) para navegar.
+
+Ver [Transiciones de Tarea](#sec-task-transitions) para reglas.
+```
+
+Renderiza en HTML como: `<a href="#def-sidebar">Sidebar</a>` (clickeable).
+
+**Forma semántica (dentro de bloques ASCII):**
+
+```plaintext
+Pantalla:
+  [Sidebar](#def-sidebar)
+  [Topbar](#def-topbar)
+
+  Contenido:
+    [Card Tarea](#def-card-tarea)
+```
+
+No es clickeable (dentro de bloque de código), pero LLM entiende semántica.
+
+---
+
+## Proceso de Resolución {#sec-proceso-resolucion}
+
+###### Algoritmo: Resolve {#def-algoritmo-resolve}
+
+```python
+def resolve(spec: Spec, ref: Ref) -> Optional[Definition]:
+    """
+    Resuelve referencia a su definición.
+    """
+    target_id = extract_id(ref)  # Ej: "#def-sidebar" → "def-sidebar"
+
+    # Buscar en definiciones
+    for definition in spec.defs:
+        if definition.id == target_id:
+            return definition
+
+    # Buscar en secciones
+    for screen in spec.screens:
+        if screen.id == target_id:
+            return screen
+
+    # No encontrado
+    return None
+```
+
+**Ejemplo:**
+
+```python
+ref = "[Sidebar](#def-sidebar)"
+target_id = "def-sidebar"
+result = resolve(spec, ref)
+# → Definition { id: "def-sidebar", ascii: "...", ... }
+```
+
+---
+
+###### Chequeo de Integridad {#def-chequeo-integridad-refs}
+
+```python
+def check_integrity(spec: Spec) -> List[Error]:
+    """
+    Verifica que todas las referencias resuelvan.
+    """
+    errors = []
+    all_refs = extract_all_refs(spec)
+
+    for ref in all_refs:
+        if resolve(spec, ref) is None:
+            errors.append(f"Referencia rota: {ref}")
+
+    return errors
+```
+
+**Uso en CI/CD:**
+
+```bash
+# Pre-commit hook
+python check_refs.py
+# Si hay errores → bloquear commit
+```
+
+---
+
+## Expansión de Referencias {#sec-expansion-refs}
+
+###### Función: Expand {#def-func-expand-detallada}
+
+**Propósito:** Reemplazar referencias por contenido expandido (para LLM o para renderizado).
+
+**Modos:**
+
+1. **Modo Inline:** Reemplazar referencia por contenido completo
+2. **Modo Link:** Mantener referencia como enlace
+
+**Ejemplo Modo Inline:**
+
+```markdown
+# Antes:
+Acciones: [Modal Cancelar](#def-modal-cancelar)
+
+# Después (expandido):
+Acciones:
+
++---------------------------+
+| Modal: Cancelar Tarea     |
++---------------------------+
+| Motivo: [DD: Manual v]    |
++---------------------------+
+```
+
+**Ejemplo Modo Link:**
+
+```markdown
+# Antes:
+Acciones: [Modal Cancelar](#def-modal-cancelar)
+
+# Después (enlace):
+Acciones: <a href="#def-modal-cancelar">Modal Cancelar</a>
+```
+
+---
+
+###### Propiedades de Expand {#def-props-expand}
+
+**Determinismo:**
+
+```
+∀ spec. Expand(spec) es único
+```
+
+No hay ambigüedad en cómo expandir.
+
+**Idempotencia:**
+
+```
+∀ spec. Expand(Expand(spec)) = Expand(spec)
+```
+
+Expandir dos veces = expandir una vez.
+
+**Preservación de semántica:**
+
+```
+∀ spec. Semantics(spec) = Semantics(Expand(spec))
+```
+
+El significado no cambia al expandir.
+
+Ver [modelo formal](#def-func-expand) para formalización completa.
+
+---
+
+## Estrategias de Uso {#sec-estrategias-uso}
+
+###### Estrategia 1: Humano Diseña, LLM Extrae Referencias {#def-estrategia-1}
+
+**Workflow:**
+
+1. Humano diseña en ASCII puro (rápido, visual)
+2. LLM identifica componentes repetidos
+3. LLM extrae definiciones a `includes/defs.qmd`
+4. LLM reemplaza repeticiones por referencias
+5. Humano revisa y refina
+
+Ver [flujo de trabajo completo](#sec-flujo).
+
+---
+
+###### Estrategia 2: Humano Define, Humano Referencia {#def-estrategia-2}
+
+**Workflow:**
+
+1. Humano crea `includes/defs.qmd` con componentes comunes
+2. Humano diseña pantallas usando referencias directamente
+3. (Opcional) LLM valida integridad referencial
+
+**Ventaja:** Control total, sin dependencia de LLM.
+
+---
+
+###### Estrategia 3: Biblioteca de Componentes {#def-estrategia-3}
+
+**Workflow:**
+
+1. Equipo crea biblioteca estándar de componentes en `includes/defs.qmd`
+2. Diseñadores usan referencias a biblioteca
+3. Compilación garantiza consistencia
+
+**Ejemplo biblioteca:**
+
+```markdown
+# includes/defs.qmd
+
+###### Botón Primario {#def-btn-primary}
+[ Acción ]
+
+###### Botón Secundario {#def-btn-secondary}
+[ Acción ]
+
+###### Botón Peligro {#def-btn-danger}
+[ Acción ]
+
+###### Input Texto {#def-input-text}
+[IN: Placeholder...]
+
+###### Dropdown {#def-dropdown}
+[DD: Opción v]
+```
+
+Uso:
+
+```markdown
+# screens/login.qmd
+Formulario:
+  Usuario: [Input Texto](#def-input-text)
+  Password: [Input Texto](#def-input-text)
+  [Botón Primario](#def-btn-primary): Iniciar sesión
+  [Botón Secundario](#def-btn-secondary): Cancelar
+```
+
+---
+
+## Ventajas de Referencias Cruzadas {#sec-ventajas-refs}
+
+| Ventaja | Descripción | Impacto |
+|---------|-------------|---------|
+| **DRY** | Define Once, Reference Many | Mantenibilidad |
+| **Consistencia** | Una fuente canónica | Calidad |
+| **Robustez LLM** | Referencias de una línea vs multilínea | Automatización |
+| **Navegación** | Clickeable en HTML renderizado | UX de lectura |
+| **Refactorización** | Cambiar una definición actualiza todo | Agilidad |
+| **Verificación** | Chequeo automático de integridad | Confiabilidad |
+
+---
+
+## Limitaciones y Trade-offs {#sec-limitaciones-refs}
+
+**Limitación 1: Menos visual en primera lectura**
+
+```markdown
+# ASCII puro (más visual):
++------------------+
+| Sidebar          |
+| - Inicio         |
++------------------+
+
+# Con referencia (menos visual):
+[Sidebar](#def-sidebar)
+```
+
+**Mitigación:** Abrir definición en HTML renderizado (click), o usar editor con preview.
+
+---
+
+**Limitación 2: Requiere disciplina**
+
+IDs deben ser únicos y semánticos. Violación causa referencias rotas.
+
+**Mitigación:** Chequeos automáticos en CI/CD.
+
+---
+
+**Limitación 3: Curva de aprendizaje**
+
+Diseñadores deben aprender sintaxis `###### X {#def-x}`.
+
+**Mitigación:** Snippets en VS Code, [herramientas](#def-snippets).
+
+---
+
+**Siguiente:** [Notación ASCII](#sec-notacion-ascii) - Convenciones canónicas de macros y componentes.

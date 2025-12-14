@@ -1,0 +1,496 @@
+# Modelo Formal {#sec-modelo-formal}
+
+Esta sección define el sistema mediante tipos, estructuras y predicados verificables, apto para formalización en Coq o lógica de predicados.
+
+Ver [versión compacta](#def-tipos) para definiciones sin argumentación.
+
+---
+
+## Universos y Tipos Básicos {#sec-universos}
+
+###### Tipo: ScreenId {#def-type-screenid}
+
+Identificador único de pantalla. Ejemplo: `sec-kanban`, `sec-dashboard`, `sec-login`
+
+**Propiedad:** Debe ser único en toda la especificación.
+
+---
+
+###### Tipo: DefId {#def-type-defid}
+
+Identificador único de definición reutilizable. Ejemplo: `def-sidebar`, `def-modal-cancelar`
+
+**Propiedad:** Debe ser único en toda la especificación.
+
+---
+
+###### Tipo: StateId {#def-type-stateid}
+
+Identificador de estado. Ejemplo: `Pendiente`, `En Progreso`, `Terminada`
+
+---
+
+###### Tipo: EventId {#def-type-eventid}
+
+Identificador de evento. Ejemplo: `click`, `drag_start`, `submit`, `escape`
+
+---
+
+###### Tipo: Block {#def-type-block}
+
+Bloque de texto (ASCII o DOT).
+
+```
+Block ::= AsciiBlock String | DotBlock String
+```
+
+---
+
+###### Tipo: Ref {#def-type-ref}
+
+Referencia cruzada a una definición o sección.
+
+```
+Ref ::= DefRef DefId | SecRef ScreenId | InvRef String
+```
+
+Ejemplo: `[Sidebar](#def-sidebar)` es `DefRef "def-sidebar"`
+
+---
+
+###### Tipo: QDoc {#def-type-qdoc}
+
+Documento Quarto (archivo `.qmd`).
+
+```
+QDoc ::= {
+  path: FilePath,
+  sections: List Section
+}
+```
+
+---
+
+###### Tipo: Spec {#def-type-spec}
+
+Especificación completa del sistema.
+
+```
+Spec ::= {
+  docs: Set QDoc,
+  screens: Set Screen,
+  defs: Set Definition,
+  flows: Set Flow,
+  rules: Set Rule
+}
+```
+
+---
+
+## Estructura de Pantalla {#sec-estructura-pantalla}
+
+###### Definición Formal: Screen {#def-screen-formal}
+
+```
+Screen ::= {
+  id: ScreenId,
+  purpose: Text,
+  states: List StateId,
+  transitions: List (StateId × StateId),
+  events: List (EventId × Action),
+  ascii: Block,
+  refs: List Ref,
+  rules: List RuleId,
+  dot: Option Block
+}
+```
+
+**Ejemplo:**
+
+```
+Screen {
+  id = "sec-kanban",
+  purpose = "Visualizar y transicionar tareas por estado",
+  states = ["view", "filtering", "dragging", "modal_open"],
+  transitions = [
+    ("view", "filtering"),
+    ("filtering", "view"),
+    ("view", "dragging"),
+    ("dragging", "view"),
+    ("view", "modal_open"),
+    ("modal_open", "view")
+  ],
+  events = [
+    ("drag_start", StartDrag),
+    ("drop", ValidateAndApplyTransition),
+    ("click_task", OpenDetailModal)
+  ],
+  ascii = AsciiBlock "[Sidebar](#def-sidebar)\n[Topbar](#def-topbar)\n...",
+  refs = [DefRef "def-sidebar", DefRef "def-topbar", ...],
+  rules = ["inv-transition-validation"],
+  dot = Some(DotBlock "digraph {...}")
+}
+```
+
+---
+
+## Invariantes de Pantalla {#sec-invariantes-pantalla}
+
+###### Invariante: ASCII Obligatorio {#inv-ascii-obligatorio-formal}
+
+```
+∀ s : Screen. ascii(s) ≠ ∅ ∧ ascii(s) ≠ ""
+```
+
+Toda pantalla DEBE tener representación ASCII no vacía.
+
+---
+
+###### Invariante: Estados Explícitos {#inv-estados-explicitos}
+
+```
+∀ s : Screen. |states(s)| ≥ 1
+```
+
+Toda pantalla DEBE enumerar al menos un estado.
+
+---
+
+###### Invariante: Transiciones Válidas {#inv-transiciones-validas}
+
+```
+∀ s : Screen. ∀ (a, b) ∈ transitions(s).
+  a ∈ states(s) ∧ b ∈ states(s)
+```
+
+Toda transición DEBE involucrar estados declarados en la pantalla.
+
+---
+
+## Estructura de Definición {#sec-estructura-definicion}
+
+###### Definición Formal: Definition {#def-definition-formal}
+
+```
+Definition ::= {
+  id: DefId,
+  ascii: Block,
+  contract: Option Text,
+  states: Option (List StateId),
+  events: Option (List (EventId × Action))
+}
+```
+
+**Ejemplo:**
+
+```
+Definition {
+  id = "def-modal-cancelar",
+  ascii = AsciiBlock "+---...\n| MODAL...\n+---...",
+  contract = Some("Modal para cancelar tarea con validación de motivo"),
+  states = Some(["open", "closed"]),
+  events = Some([("submit", ValidateAndSubmit), ("escape", Close)])
+}
+```
+
+---
+
+###### Invariante: Definición Resoluble {#inv-def-resoluble-formal}
+
+```
+∀ spec : Spec. ∀ ref : Ref ∈ AllRefs(spec).
+  ∃! def : Definition ∈ defs(spec). id(def) = target(ref)
+```
+
+Toda referencia DEBE resolver a exactamente UNA definición.
+
+**Implicación:** No puede haber:
+- Referencias rotas (apuntan a ID inexistente)
+- Referencias ambiguas (múltiples definiciones con mismo ID)
+
+---
+
+## Funciones de Transformación {#sec-funciones-transformacion}
+
+###### Función: Resolve {#def-func-resolve}
+
+```
+Resolve : Spec → (Ref → Option Definition)
+
+Resolve(spec)(ref) =
+  match ref with
+  | DefRef id → find(defs(spec), λd. id(d) = id)
+  | SecRef id → find(screens(spec), λs. id(s) = id)
+  | InvRef id → find(rules(spec), λr. id(r) = id)
+```
+
+**Ejemplo:**
+
+```
+Resolve(spec)(DefRef "def-sidebar") = Some(Definition {...})
+Resolve(spec)(DefRef "def-inexistente") = None
+```
+
+---
+
+###### Función: AllRefs {#def-func-allrefs}
+
+```
+AllRefs : Spec → Set Ref
+
+AllRefs(spec) = ⋃ (refs(s) for s in screens(spec))
+              ∪ ⋃ (refs(d) for d in defs(spec))
+```
+
+Extrae todas las referencias presentes en la especificación.
+
+---
+
+###### Función: Expand {#def-func-expand}
+
+```
+Expand : Spec → Spec
+
+Expand(spec) = spec'
+  donde cada ref se reemplaza por su contenido expandido
+  (textualmente o como enlace, según modo de salida)
+```
+
+**Propiedades deseadas:**
+
+**Determinismo:**
+```
+∀ spec. Expand(spec) es único
+```
+
+**Idempotencia:**
+```
+∀ spec. Expand(Expand(spec)) = Expand(spec)
+```
+
+**Preservación de semántica:**
+```
+∀ spec. Semantics(spec) = Semantics(Expand(spec))
+```
+
+Ver [sección de referencias cruzadas](#sec-crossrefs) para detalles de implementación.
+
+---
+
+## Compilación {#sec-compilacion-formal}
+
+###### Función: Compile {#def-func-compile}
+
+```
+Compile : Spec → Artifact
+
+donde Artifact ::= {
+  html: HtmlDocument,
+  js: JsCode,
+  css: Option CssCode
+}
+```
+
+---
+
+###### Predicado: HasComponent {#def-pred-hascomponent}
+
+```
+HasComponent : Screen × DefId → Bool
+
+HasComponent(screen, defId) =
+  DefRef(defId) ∈ refs(screen)
+```
+
+¿La pantalla invoca el componente?
+
+---
+
+###### Predicado: RendersComponent {#def-pred-renderscomponent}
+
+```
+RendersComponent : Artifact × DefId → Bool
+
+RendersComponent(artifact, defId) =
+  ∃ element ∈ DOMElements(artifact.html).
+    data-def-id(element) = defId
+```
+
+¿El artefacto compilado contiene el componente?
+
+---
+
+###### Obligación de Prueba: Preservación de Componentes {#inv-preservacion-componentes}
+
+```
+∀ spec : Spec. ∀ s ∈ screens(spec). ∀ d ∈ DefId.
+  HasComponent(s, d) → RendersComponent(Compile(spec), d)
+```
+
+**Interpretación:** Si una pantalla invoca un componente, el HTML compilado DEBE renderizarlo.
+
+---
+
+###### Predicado: AllowedTransition {#def-pred-allowedtransition}
+
+```
+AllowedTransition : Spec × StateId × StateId → Bool
+
+AllowedTransition(spec, a, b) =
+  (a, b) ∈ ⋃ (transitions(s) for s in screens(spec))
+  ∨ (a, b) ∈ ⋃ (transitions(f) for f in flows(spec))
+```
+
+¿La transición está permitida según la especificación?
+
+---
+
+###### Predicado: Permits {#def-pred-permits}
+
+```
+Permits : Artifact × StateId × StateId → Bool
+
+Permits(artifact, a, b) =
+  JavaScript del artifact permite ejecutar transición a→b
+```
+
+---
+
+###### Obligación de Prueba: Preservación de Seguridad {#inv-preservacion-seguridad}
+
+```
+∀ spec : Spec. ∀ a, b : StateId.
+  ¬AllowedTransition(spec, a, b) →
+    ¬Permits(Compile(spec), a, b)
+```
+
+**Interpretación:** Si una transición está bloqueada en el contrato, el HTML compilado NO DEBE permitirla.
+
+---
+
+## Flujos de Usuario {#sec-flujos-formales}
+
+###### Definición Formal: Flow {#def-flow-formal}
+
+```
+Flow ::= {
+  id: FlowId,
+  description: Text,
+  states: List StateId,
+  transitions: List (StateId × StateId × Condition),
+  initialState: StateId,
+  finalStates: Set StateId
+}
+```
+
+**Ejemplo: Flujo de Tarea**
+
+```
+Flow {
+  id = "flow-task-lifecycle",
+  description = "Ciclo de vida completo de una tarea",
+  states = ["InActivity", "Pendiente", "En Progreso", "Terminada", "Cancelada"],
+  transitions = [
+    ("InActivity", "Pendiente", Auto(InsertInterval)),
+    ("Pendiente", "En Progreso", Manual(Drag ∨ Click)),
+    ("En Progreso", "Pendiente", Manual(WIP > MinWIP)),
+    ("En Progreso", "Terminada", Manual ∨ Auto(TTLExpired)),
+    ("En Progreso", "Cancelada", Manual ∨ Auto(TTLExpired))
+  ],
+  initialState = "InActivity",
+  finalStates = {"Terminada", "Cancelada"}
+}
+```
+
+Ver [Flujos y Estados del catálogo](#sec-cat-flujos) para ejemplos completos.
+
+---
+
+## Reglas de Negocio {#sec-reglas-formales}
+
+###### Definición Formal: Rule {#def-rule-formal}
+
+```
+Rule ::= {
+  id: RuleId,
+  description: Text,
+  predicate: Predicate,
+  consequence: Action
+}
+```
+
+**Ejemplo:**
+
+```
+Rule {
+  id = "inv-only-wip-cancelable",
+  description = "Solo tareas En Progreso pueden cancelarse manualmente",
+  predicate = λtask. CancelRequest(task) → Estado(task) = EnProgreso,
+  consequence = Block(ShowError("Solo tareas en progreso pueden cancelarse"))
+}
+```
+
+---
+
+## Verificación: Chequeos Automáticos {#sec-verificacion-chequeos}
+
+###### Chequeo: Integridad Referencial {#def-check-integridad}
+
+```
+CheckIntegrity(spec) =
+  ∀ ref ∈ AllRefs(spec). Resolve(spec)(ref) ≠ None
+```
+
+Implementable como script:
+
+```bash
+# Extraer todas las referencias
+grep -Eo '\[.*\]\(#[a-z0-9-]+\)' **/*.qmd > refs.txt
+
+# Extraer todos los IDs definidos
+grep -Eo '\{#[a-z0-9-]+\}' **/*.qmd > defs.txt
+
+# Verificar que cada ref tiene def
+# (pseudocódigo)
+for ref in refs:
+  if ref not in defs:
+    print(f"ERROR: Referencia rota {ref}")
+```
+
+---
+
+###### Chequeo: Completitud de Estados {#def-check-completitud}
+
+```
+CheckStatesComplete(spec) =
+  ∀ s ∈ screens(spec). states(s) ≠ ∅
+```
+
+---
+
+###### Chequeo: Consistencia de Transiciones {#def-check-transiciones}
+
+```
+CheckTransitionsConsistent(spec) =
+  ∀ s ∈ screens(spec). ∀ (a,b) ∈ transitions(s).
+    a ∈ states(s) ∧ b ∈ states(s)
+```
+
+---
+
+## Resumen de Predicados Verificables {#sec-resumen-predicados}
+
+| Predicado | Nivel | Verificable |
+|-----------|-------|-------------|
+| [ASCII Obligatorio](#inv-ascii-obligatorio-formal) | Pantalla | Automático (grep) |
+| [Definición Resoluble](#inv-def-resoluble-formal) | Spec | Automático (script) |
+| [Preservación de Componentes](#inv-preservacion-componentes) | Compilación | Semi-automático (tests) |
+| [Preservación de Seguridad](#inv-preservacion-seguridad) | Compilación | Semi-automático (tests) |
+| Integridad Referencial | Spec | Automático (script) |
+| Completitud de Estados | Pantalla | Automático (grep) |
+
+**Objetivo:** Sistema formalmente verificable, con chequeos automáticos antes de compilar.
+
+---
+
+**Siguiente:** [Referencias Cruzadas](#sec-crossrefs) - Mecanismo técnico de resolución y expansión.

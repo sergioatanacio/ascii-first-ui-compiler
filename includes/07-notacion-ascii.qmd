@@ -1,0 +1,456 @@
+# Notación ASCII Canónica {#sec-notacion-ascii}
+
+Esta sección define las convenciones de notación ASCII para componentes y macros de una línea.
+
+Ver [versión compacta](#def-notacion-canonica) para resumen.
+
+---
+
+## Dos Niveles de ASCII {#sec-dos-niveles-ascii}
+
+El sistema distingue dos tipos de representación ASCII:
+
+###### Nivel 1: ASCII de Composición (Pantallas) {#def-ascii-composicion}
+
+**Propósito:** Describir QUÉ componentes están presentes y DÓNDE.
+
+**Características:**
+- Preferentemente **una línea por componente**
+- Usa **referencias** a definiciones multilínea
+- Usa **macros** para componentes simples
+
+**Ejemplo:**
+
+```plaintext
+[Sidebar](#def-sidebar)
+[Topbar](#def-topbar)
+
+Filtros: [SEARCH:Buscar...] [DD:Actividad v] [DD:Estado v]
+
+Contenido:
+  [Lane Pendiente](#def-lane)
+    [Card Tarea](#def-card-tarea) #45
+    [Card Tarea](#def-card-tarea) #46
+```
+
+---
+
+###### Nivel 2: ASCII de Definición (Componentes) {#def-ascii-definicion}
+
+**Propósito:** Especificar la estructura multilínea EXACTA de un componente.
+
+**Características:**
+- **Multilínea permitido** (única excepción)
+- Definido **una sola vez**
+- Editado por humano en **VS Code + modo INSERT**
+
+**Ejemplo:**
+
+```markdown
+###### Card Tarea {#def-card-tarea}
+
+\`\`\`plaintext
++----------------------------------+
+| <TAG:■ Azul> Tarea: Operación X  |
+| Estado: <TAG:Pendiente>          |
+| Creada: 2024-01-15 10:30         |
+| [BTN:Abrir] [BTN!:Cancelar]      |
++----------------------------------+
+\`\`\`
+```
+
+---
+
+## Macros de Una Línea {#sec-macros-una-linea}
+
+Notación compacta para componentes simples. **Semántica clara para humanos y LLMs.**
+
+###### Botones {#def-macro-boton}
+
+```plaintext
+[BTN:Guardar]              → Botón primario
+[BTN!:Eliminar]            → Botón peligro (!)
+[BTN(disabled):Enviar]     → Botón deshabilitado
+[BTN:secondary Cancelar]   → Botón secundario explícito
+```
+
+**Sintaxis:**
+```
+[BTN:texto]                      # Primario
+[BTN!:texto]                     # Peligro
+[BTN(estado):texto]              # Con estado
+[BTN:variante texto]             # Con variante explícita
+```
+
+---
+
+###### Inputs {#def-macro-input}
+
+```plaintext
+[IN:Nombre del usuario...]       → Input texto con placeholder
+[IN(required):Email*...]         → Input requerido
+[IN(disabled):Usuario]           → Input deshabilitado
+```
+
+**Sintaxis:**
+```
+[IN:placeholder]
+[IN(estado):placeholder]
+```
+
+---
+
+###### Dropdowns / Selects {#def-macro-dropdown}
+
+```plaintext
+[DD:Estado v]                    → Dropdown con valor actual "Estado"
+[DD:Actividad v]                 → Dropdown "Actividad"
+[DD(multiple):Tags v]            → Select múltiple
+```
+
+**Sintaxis:**
+```
+[DD:valor_actual v]
+[DD(tipo):valor v]
+```
+
+La `v` indica dropdown visualmente.
+
+---
+
+###### Buscadores {#def-macro-search}
+
+```plaintext
+[SEARCH:Buscar en el proyecto...]
+[SEARCH(focus):Buscar tarea...]
+```
+
+**Sintaxis:**
+```
+[SEARCH:placeholder]
+[SEARCH(estado):placeholder]
+```
+
+---
+
+###### Tags / Badges {#def-macro-tag}
+
+```plaintext
+<TAG:Corriendo>                  → Tag neutral
+<TAG!:Urgente>                   → Tag peligro/alerta
+<TAG:■ Azul>                     → Tag con color visual
+<TAG:WIP=3>                      → Tag con dato
+```
+
+**Sintaxis:**
+```
+<TAG:texto>
+<TAG!:texto>                     # Alerta
+<TAG:■ Color>                    # Con indicador de color
+```
+
+---
+
+###### Cards {#def-macro-card}
+
+```plaintext
+{CARD:Tarea#123}                 → Card de tarea con ID
+{CARD:Proyecto#personal}         → Card de proyecto
+```
+
+**Sintaxis:**
+```
+{CARD:tipo#identificador}
+```
+
+Referencia a [Card completo](#def-card-tarea) si está definido.
+
+---
+
+###### Modales {#def-macro-modal}
+
+```plaintext
+{MODAL:Cancelar}                 → Referencia al modal
+{MODAL:Crear}
+{MODAL:Confirmar}
+```
+
+**Sintaxis:**
+```
+{MODAL:nombre}
+```
+
+Debe existir definición [Modal Nombre](#def-modal-cancelar).
+
+---
+
+###### Toasts / Notificaciones {#def-macro-toast}
+
+```plaintext
+{TOAST:success Tarea creada}
+{TOAST:error No se pudo guardar}
+{TOAST:warning Límite alcanzado}
+{TOAST:info Sincronizando...}
+```
+
+**Sintaxis:**
+```
+{TOAST:tipo Mensaje}
+```
+
+Tipos: `success`, `error`, `warning`, `info`
+
+---
+
+###### Alerts Inline {#def-macro-alert}
+
+```plaintext
+{ALERT:warning No hay tareas pendientes}
+{ALERT:error Formato inválido}
+{ALERT:info Procesando en background}
+```
+
+**Sintaxis:**
+```
+{ALERT:tipo Mensaje}
+```
+
+---
+
+###### Tabs / Pestañas {#def-macro-tabs}
+
+```plaintext
+{TABS: Resumen | Actividades | Kanban | Historial}
+```
+
+**Sintaxis:**
+```
+{TABS: Tab1 | Tab2 | Tab3}
+```
+
+El tab activo se indica con `(*)`:
+```plaintext
+{TABS: Resumen | Kanban(*) | Historial}
+```
+
+---
+
+## Composición de Elementos {#sec-composicion-elementos}
+
+###### Formularios {#def-patron-formulario}
+
+```plaintext
+Formulario Crear Proyecto:
+  Nombre*:    [IN:Nombre del proyecto...]
+  Categoría*: [DD:Personal v]
+  Fecha:      [IN:YYYY-MM-DD]
+  Público:    ( ) Sí  (•) No
+
+  [BTN:Crear] [BTN:Cancelar]
+```
+
+---
+
+###### Listas de Items {#def-patron-lista}
+
+```plaintext
+Tareas Recientes:
+  - Tarea #45 <TAG:Pendiente> [BTN:Abrir]
+  - Tarea #42 <TAG:En Progreso> [BTN:Abrir]
+  - Tarea #40 <TAG:Terminada> [BTN:Abrir]
+```
+
+---
+
+###### Tablas Simples {#def-patron-tabla}
+
+```plaintext
+| Tarea  | Estado      | Acciones           |
+|--------|-------------|--------------------|
+| #45    | Pendiente   | [BTN:Abrir]        |
+| #42    | En Progreso | [BTN:Abrir]        |
+```
+
+Para tablas complejas, usar [definición completa](#def-tabla).
+
+---
+
+## Convenciones de Cajas ASCII {#sec-cajas-ascii}
+
+###### Caja Simple {#def-caja-simple}
+
+```plaintext
++------------------+
+| Contenido        |
++------------------+
+```
+
+Caracteres: `+` (esquinas), `-` (horizontal), `|` (vertical)
+
+---
+
+###### Caja con Título {#def-caja-titulo}
+
+```plaintext
++------------------+
+| TÍTULO           |
++------------------+
+| Contenido        |
++------------------+
+```
+
+---
+
+###### Caja con Secciones {#def-caja-secciones}
+
+```plaintext
++------------------+
+| Header           |
++------------------+
+| Body línea 1     |
+| Body línea 2     |
++------------------+
+| Footer           |
++------------------+
+```
+
+---
+
+###### Múltiples Columnas {#def-multi-columna}
+
+```plaintext
++----------+----------+----------+
+| Col 1    | Col 2    | Col 3    |
++----------+----------+----------+
+| Dato A   | Dato B   | Dato C   |
++----------+----------+----------+
+```
+
+---
+
+## Indicadores Visuales {#sec-indicadores-visuales}
+
+###### Estados con Símbolos {#def-simbolos-estado}
+
+```plaintext
+(*) Activo
+( ) Inactivo
+(•) Seleccionado
+(x) Error
+(✓) Completado
+(!) Alerta
+```
+
+---
+
+###### Colores Visuales {#def-colores-visuales}
+
+Usar bloques de color con descripción:
+
+```plaintext
+<TAG:■ Rojo>    → Color rojo (peligro, urgente)
+<TAG:■ Azul>    → Color azul (info, normal)
+<TAG:■ Verde>   → Color verde (éxito)
+<TAG:■ Amarillo> → Color amarillo (advertencia)
+```
+
+**Razón:** ASCII no soporta colores reales. `■` + nombre del color es suficiente para humanos y LLMs.
+
+---
+
+###### Iconos Textuales {#def-iconos-textuales}
+
+```plaintext
+[⋮] → Menú contextual (kebab)
+[≡] → Menú hamburguesa
+[✕] → Cerrar
+[+] → Agregar
+[-] → Minimizar
+[↑][↓][←][→] → Flechas direccionales
+[⟳] → Recargar
+[⚙] → Configuración
+```
+
+---
+
+## Anotaciones Semánticas {#sec-anotaciones-semanticas}
+
+###### Eventos {#def-anotacion-eventos}
+
+```plaintext
+[BTN:Guardar]
+  → onclick: validar y guardar
+  → si error: mostrar {ALERT:error ...}
+```
+
+---
+
+###### Estados {#def-anotacion-estados}
+
+```plaintext
+Card Tarea:
+  Estados posibles: Pendiente | En Progreso | Terminada | Cancelada
+  Ver: [Estados de Tarea](#sec-task-states)
+```
+
+---
+
+###### Transiciones {#def-anotacion-transiciones}
+
+```plaintext
+Lane Kanban:
+  Drop zone activa si transición permitida
+  Ver: [Transiciones de Tarea](#sec-task-transitions)
+```
+
+---
+
+## Ejemplo Completo de Pantalla {#def-ejemplo-pantalla-notacion}
+
+```markdown
+## Pantalla Dashboard {#sec-dashboard}
+
+**Estados:** view, creating_project, editing_profile
+
+**Eventos:**
+- click_create → abrir [Modal Crear Proyecto](#def-modal-crear)
+- click_project → navegar a [Pantalla Proyecto](#sec-project-detail)
+
+**Estructura:**
+
+\`\`\`plaintext
+[Sidebar](#def-sidebar)
+
+[Topbar](#def-topbar)
+
+Dashboard:
+  Proyectos Activos: {TABS: Todos | Personales(*) | Trabajo}
+
+  +----------------------------------------------------------+
+  | [SEARCH:Buscar proyecto...] [DD:Categoría v] [BTN:Crear] |
+  +----------------------------------------------------------+
+
+  Lista:
+    [Card Proyecto](#def-card-proyecto) #1: "App Móvil"
+      <TAG:■ Azul> <TAG:3 tareas activas>
+      [BTN:Abrir] [BTN:Editar]
+
+    [Card Proyecto](#def-card-proyecto) #2: "Web Backend"
+      <TAG:■ Verde> <TAG:0 tareas>
+      [BTN:Abrir] [BTN:Editar]
+
+  {ALERT:info Sincronizando con servidor...}
+\`\`\`
+
+**Acciones:**
+- [Modal Crear Proyecto](#def-modal-crear)
+- [Modal Editar Proyecto](#def-modal-editar)
+
+**Reglas:**
+- Solo proyectos con tareas activas muestran contador
+- Botón [Crear] requiere permisos de creación
+```
+
+---
+
+**Siguiente:** [Compilación](#sec-compilacion) - Traducción de especificación a Bootstrap/jQuery.

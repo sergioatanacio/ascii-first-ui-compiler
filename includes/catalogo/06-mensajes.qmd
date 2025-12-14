@@ -1,0 +1,84 @@
+# Mensajes {#sec-cat-mensajes}
+
+Componentes para comunicar información al usuario: Alerts, Toasts, Notificaciones.
+
+---
+
+###### Alert Inline {#def-alert}
+
+```plaintext
+[! AVISO] No hay tareas elegibles (revisa valid_until).
+[✓ ÉXITO] Tarea creada correctamente.
+[✕ ERROR] No se pudo guardar. Intenta nuevamente.
+[i INFO] Sincronizando en background...
+```
+
+Macros:
+- `{ALERT:warning Mensaje}`
+- `{ALERT:success Mensaje}`
+- `{ALERT:error Mensaje}`
+- `{ALERT:info Mensaje}`
+
+**Estados:** visible, dismissed
+
+**Eventos:**
+- click [X] → dismiss (ocultar)
+
+---
+
+###### Alert Error {#def-alert-error}
+
+```plaintext
+[✕ ERROR] {mensaje_de_error}
+```
+
+Usado cuando una validación falla o una acción no se puede completar.
+
+---
+
+###### Toast / Notificación {#def-toast}
+
+```plaintext
+(Toast) [✓ OK] Se insertó 1 tarea.
+```
+
+Macros:
+- `{TOAST:success Mensaje}`
+- `{TOAST:error Mensaje}`
+- `{TOAST:warning Mensaje}`
+- `{TOAST:info Mensaje}`
+
+**Comportamiento:**
+- Aparece en esquina superior derecha
+- Auto-dismiss después de 3-5 segundos
+- Usuario puede cerrar manualmente
+
+**Estados:** showing, hiding, dismissed
+
+---
+
+###### Badge de Notificación {#def-notification-badge}
+
+```plaintext
+[AL(2)]  ← 2 alertas sin leer
+```
+
+**Eventos:**
+- click → abrir panel de notificaciones
+
+---
+
+###### Mensajes de Validación {#def-validation-message}
+
+```plaintext
+Campo: [IN:Nombre...]
+       ✕ El nombre es obligatorio
+```
+
+Aparece debajo del campo con error.
+
+**Estados:** hidden, visible
+
+---
+
+**Siguiente:** [Patrones de Pantalla](#sec-cat-patrones).

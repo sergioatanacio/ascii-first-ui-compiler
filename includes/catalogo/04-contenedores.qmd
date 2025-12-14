@@ -1,0 +1,130 @@
+# Contenedores {#sec-cat-contenedores}
+
+Componentes que contienen otros componentes: Cards, Modales, Tabs, Acordeones.
+
+---
+
+###### Card Tarea {#def-card-tarea}
+
+```plaintext
++----------------------------------+
+| <TAG:■ Azul> Tarea: Operación X  |
+| Estado: <TAG:Pendiente>          |
+| Creada: 2024-01-15 10:30         |
+| [BTN:Abrir] [BTN!:Cancelar]      |
++----------------------------------+
+```
+
+Macro: `{CARD:Tarea#id}`
+
+**Estados:** normal, dragging, selected
+
+**Eventos:**
+- click → abrir [Modal Detalle](#def-modal-detalle)
+- drag_start → iniciar drag
+- drop → validar y aplicar transición
+
+---
+
+###### Card Proyecto {#def-card-proyecto}
+
+```plaintext
++----------------------------------+
+| Proyecto: "App Móvil"            |
+| <TAG:■ Azul> <TAG:3 tareas>      |
+| Última actualización: Hoy 10:30  |
+| [BTN:Abrir] [BTN:Editar]         |
++----------------------------------+
+```
+
+---
+
+###### Modal Cancelar Tarea {#def-modal-cancelar}
+
+```plaintext
++--------------------------------------------------+
+| MODAL: Cancelar Tarea                             |
++--------------------------------------------------+
+| Motivo*: [DD: Manual v]                           |
+| Nota:    [IN: ________________________________]    |
++--------------------------------------------------+
+| [BTN!:Cancelar Tarea]   [BTN:Cerrar]              |
++--------------------------------------------------+
+```
+
+Macro: `{MODAL:Cancelar}`
+
+**Estados:** closed, open
+
+**Eventos:**
+- submit → validar, ejecutar cancelación si válido
+- cancel/escape → cerrar modal
+- click overlay → cerrar modal
+
+---
+
+###### Modal Crear {#def-modal-crear}
+
+```plaintext
++--------------------------------------------------+
+| MODAL: Crear Nueva Tarea                          |
++--------------------------------------------------+
+| Nombre*:     [IN: ____________________________]   |
+| Actividad*:  [DD: Operación diaria v]             |
+| Prioridad:   (•) Normal  ( ) Alta                 |
++--------------------------------------------------+
+| [BTN:Crear]   [BTN:Cancelar]                      |
++--------------------------------------------------+
+```
+
+---
+
+###### Tabs {#def-tabs}
+
+```plaintext
+[ Resumen ] [ Kanban(*) ] [ Historial ] [ Config ]
+```
+
+Macro: `{TABS: Resumen | Kanban | Historial | Config}`
+
+**Estados:** tab seleccionado (uno a la vez)
+
+**Eventos:**
+- click tab → cambiar tab activo, renderizar contenido
+
+---
+
+###### Acordeón {#def-acordeon}
+
+```plaintext
+▾ Sección Expandida
+  Contenido visible...
+
+▸ Sección Colapsada
+```
+
+**Estados:** expanded, collapsed
+
+**Eventos:**
+- click → toggle expand/collapse
+
+---
+
+###### Lane Kanban {#def-lane}
+
+```plaintext
++-------------------+
+| NOMBRE ESTADO     |
++-------------------+
+| (drop zone para   |
+|  cards)           |
++-------------------+
+```
+
+**Eventos:**
+- drag_over → validar si transición es permitida
+- drop → aplicar transición si válida
+
+---
+
+**Siguiente:** [Datos](#sec-cat-datos).

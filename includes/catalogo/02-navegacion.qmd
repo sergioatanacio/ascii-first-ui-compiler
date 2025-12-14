@@ -1,0 +1,75 @@
+# Navegación {#sec-cat-navegacion}
+
+Componentes de navegación: Sidebar, Topbar, Breadcrumb, menús.
+
+---
+
+###### Sidebar {#def-sidebar}
+
+```plaintext
++----------------------+
+| APP                  |
++----------------------+
+| [ Inicio ]           |
+| [ Proyectos ]   (*)  |
+| [ Ajustes ]          |
++----------------------+
+```
+
+**Estados:** expanded, collapsed
+
+**Eventos:**
+- click item → navegar a sección
+- click toggle → cambiar entre expanded/collapsed
+
+---
+
+###### Topbar {#def-topbar}
+
+```plaintext
++--------------------------------------------------------------+
+| Proyecto: [DD:Personal v]   Proyectos > Personal > Kanban   |
+| [SEARCH:Buscar...] [DD:Actividad v] [DD:Estado v]  [AL(2)]  |
++--------------------------------------------------------------+
+```
+
+**Componentes internos:**
+- [Breadcrumb](#def-breadcrumb)
+- [Buscador](#def-buscador)
+- Dropdowns de filtro
+- Alertas badge
+
+**Eventos:**
+- change dropdown → actualizar filtros, re-render contenido
+- submit search → filtrar contenido
+
+---
+
+###### Breadcrumb {#def-breadcrumb}
+
+```plaintext
+Proyectos > Personal > Kanban
+```
+
+**Eventos:**
+- click nivel → navegar a ese nivel
+
+---
+
+###### Menú Contextual (Kebab) {#def-menu-contextual}
+
+```plaintext
+⋮
+  - Abrir detalle
+  - Editar
+  - Eliminar
+```
+
+**Eventos:**
+- click → abrir menú
+- click outside → cerrar menú
+- click opción → ejecutar acción
+
+---
+
+**Siguiente:** [Controles](#sec-cat-controles).

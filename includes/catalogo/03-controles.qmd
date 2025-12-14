@@ -1,0 +1,100 @@
+# Controles {#sec-cat-controles}
+
+Componentes de entrada y control: Botones, inputs, dropdowns, checkboxes, radios.
+
+---
+
+###### Botón Primario {#def-btn-primary}
+
+```plaintext
+[ Acción ]
+```
+
+Macro: `[BTN:Acción]`
+
+**Estados:** normal, hover, active, disabled
+
+---
+
+###### Botón Peligro {#def-btn-danger}
+
+```plaintext
+[ Eliminar ]
+```
+
+Macro: `[BTN!:Eliminar]`
+
+**Estados:** normal, hover, active, disabled
+
+---
+
+###### Input Texto {#def-input-text}
+
+```plaintext
+[IN: Placeholder...]
+```
+
+Macro: `[IN:Placeholder...]`
+
+**Estados:** empty, filled, focused, disabled, error
+
+**Eventos:**
+- input → validar
+- blur → validar final
+
+---
+
+###### Dropdown / Select {#def-dropdown}
+
+```plaintext
+[DD: Opción Actual v]
+```
+
+Macro: `[DD:Opción v]`
+
+**Estados:** closed, open, disabled
+
+**Eventos:**
+- click → abrir/cerrar
+- select opción → cambiar valor, disparar change event
+
+---
+
+###### Checkbox {#def-checkbox}
+
+```plaintext
+[x] Opción marcada
+[ ] Opción desmarcada
+```
+
+**Estados:** checked, unchecked, disabled
+
+---
+
+###### Radio Buttons {#def-radio}
+
+```plaintext
+(•) Opción seleccionada
+( ) Opción no seleccionada
+```
+
+**Estados:** selected, unselected, disabled
+
+---
+
+###### Buscador {#def-buscador}
+
+```plaintext
+[ Buscar... ] [BTN:Buscar] [BTN:Limpiar]
+```
+
+Macro: `[SEARCH:Buscar...]`
+
+**Eventos:**
+- enter → ejecutar búsqueda
+- click Buscar → ejecutar búsqueda
+- click Limpiar → limpiar campo, limpiar resultados
+
+---
+
+**Siguiente:** [Contenedores](#sec-cat-contenedores).
