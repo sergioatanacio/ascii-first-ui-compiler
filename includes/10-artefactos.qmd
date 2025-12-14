@@ -59,21 +59,21 @@ format:
 
 # Pantallas
 
-{{< include screens/login.qmd >}}
-{{< include screens/dashboard.qmd >}}
-{{< include screens/kanban.qmd >}}
+{​{< include screens/login.qmd >}}
+{​{< include screens/dashboard.qmd >}}
+{​{< include screens/kanban.qmd >}}
 
 # Componentes Reutilizables
 
-{{< include includes/defs.qmd >}}
+{​{< include includes/defs.qmd >}}
 
 # Flujos y Estados
 
-{{< include includes/flows.qmd >}}
+{​{< include includes/flows.qmd >}}
 
 # Reglas Globales
 
-{{< include includes/rules.qmd >}}
+{​{< include includes/rules.qmd >}}
 ```
 
 ---
